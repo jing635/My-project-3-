@@ -144,7 +144,7 @@ TextureImporter:
         width: 126
         height: 106
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -152,6 +152,741 @@ TextureImporter:
       bones: []
       spriteID: d9e5ef39a722019479788cad4689d25d
       internalID: -1866709484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_1
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 461
+        width: 30
+        height: 38
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a19ded09aa69f94ca32c3426e4d7502
+      internalID: 330500379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_2
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 461
+        width: 31
+        height: 39
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b129efc9abe35b43b7baa20ab9bbbda
+      internalID: -1291089638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_3
+      rect:
+        serializedVersion: 2
+        x: 69
+        y: 462
+        width: 32
+        height: 39
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04008820e7d20e948ab1bc612b5b0760
+      internalID: -2031423356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_4
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 461
+        width: 40
+        height: 33
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c85b321398ee7e43811000d1d0b5534
+      internalID: -39723767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_5
+      rect:
+        serializedVersion: 2
+        x: 150
+        y: 461
+        width: 39
+        height: 34
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a0fa1b1162f1684691fb29d1e8eb946
+      internalID: -1556271846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_6
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 461
+        width: 39
+        height: 31
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cfdc55d71e13204fbe274f0a3643321
+      internalID: 1128911202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_7
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 415
+        width: 34
+        height: 40
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80d0b88d2907a1d4cb95276ae831c7ed
+      internalID: -1797137096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_8
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 416
+        width: 35
+        height: 40
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 94c93f462c906e645a3d7f8c8a3339fe
+      internalID: -1620709762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_9
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 414
+        width: 36
+        height: 37
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77e2c4a516b518b488505a4af6e78fdc
+      internalID: -666913779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_10
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 416
+        width: 44
+        height: 42
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 791b74aacb5b1cd4f9d7bbf250a84a60
+      internalID: -164567519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_11
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 417
+        width: 41
+        height: 41
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50906de6a5381944c971fa0f29451c86
+      internalID: 1999816437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_12
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 417
+        width: 38
+        height: 40
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24433426d561d2f45b84972cdb73bfa9
+      internalID: 2048583467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_13
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 418
+        width: 36
+        height: 38
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e974d4149404d4249890dcf235e777d2
+      internalID: -1686353711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_14
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 417
+        width: 41
+        height: 38
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b2f5a46a041e08438774097316364cb
+      internalID: 1736598629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_15
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 418
+        width: 34
+        height: 38
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 589c6c2b7811f2a4eaa1f851fffea63b
+      internalID: 1937226975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_16
+      rect:
+        serializedVersion: 2
+        x: 383
+        y: 416
+        width: 39
+        height: 40
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36be19e13ae1e954f89dc157fd2e2a75
+      internalID: -819377216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_17
+      rect:
+        serializedVersion: 2
+        x: 12
+        y: 275
+        width: 31
+        height: 37
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 355367522cf60554d978be91cbbc65bb
+      internalID: -435260864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_18
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 275
+        width: 34
+        height: 39
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2602ca6b18b75e1479a249d99a1545c5
+      internalID: 641367969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_19
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 275
+        width: 37
+        height: 40
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 208e098237b0e0447942351e559e202a
+      internalID: -1978000113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_20
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 274
+        width: 38
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1cc45b6313fd7284ca477cd38adbeb2b
+      internalID: -1850733880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_21
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 274
+        width: 41
+        height: 41
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbf13214d15b54d45b489da088fb1647
+      internalID: 727595663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_22
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 274
+        width: 29
+        height: 38
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c110ff6496534bb438915d0040c509dc
+      internalID: 1914251102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_23
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 274
+        width: 34
+        height: 38
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31b2a9b96b537db44abd00a708da0118
+      internalID: -324381227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_24
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 84
+        width: 44
+        height: 27
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98c8681dad236f0448c5f63ab996d37a
+      internalID: -730461011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_25
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 84
+        width: 40
+        height: 16
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c6a5153e7fb3d944aa50b54a6d7425e
+      internalID: -244365222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_26
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 80
+        width: 37
+        height: 23
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ab1c56765064e94aae0a189c6598971
+      internalID: 418566184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_27
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 83
+        width: 41
+        height: 18
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 374e7cf2a41063f46b46e9e37a7cad29
+      internalID: -1507391964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_28
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 371
+        width: 37
+        height: 40
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd58790f54173044d9a2d8e17a55e5d7
+      internalID: -1931430044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_29
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 370
+        width: 40
+        height: 41
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 93852cd0a545ce644b455d0fa7c9865f
+      internalID: 1881820065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_30
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 370
+        width: 39
+        height: 39
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 76744a82bbc4b314c842325d92517e17
+      internalID: 1719565877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_31
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 371
+        width: 29
+        height: 41
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1304829d6ef58f74e94b8fc92c86bb02
+      internalID: -694288113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_32
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 323
+        width: 39
+        height: 38
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75d980c7fb5b39b4d84959b073b2a8e4
+      internalID: -1955337086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_33
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 324
+        width: 39
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3260c7a362af87246a9317c285e08c36
+      internalID: 2017703319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_34
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 326
+        width: 40
+        height: 36
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ae0d7daee296ee42ae35b4dc7b26d52
+      internalID: 1764676294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_35
+      rect:
+        serializedVersion: 2
+        x: 132
+        y: 327
+        width: 31
+        height: 40
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b176dd7d0b2d6344788a7c0f1c2bd7e2
+      internalID: 9136789
       vertices: []
       indices: 
       edges: []
@@ -168,6 +903,41 @@ TextureImporter:
     secondaryTextures: []
     nameFileIdTable:
       shouju_0: -1866709484
+      shouju_1: 330500379
+      shouju_10: -164567519
+      shouju_11: 1999816437
+      shouju_12: 2048583467
+      shouju_13: -1686353711
+      shouju_14: 1736598629
+      shouju_15: 1937226975
+      shouju_16: -819377216
+      shouju_17: -435260864
+      shouju_18: 641367969
+      shouju_19: -1978000113
+      shouju_2: -1291089638
+      shouju_20: -1850733880
+      shouju_21: 727595663
+      shouju_22: 1914251102
+      shouju_23: -324381227
+      shouju_24: -730461011
+      shouju_25: -244365222
+      shouju_26: 418566184
+      shouju_27: -1507391964
+      shouju_28: -1931430044
+      shouju_29: 1881820065
+      shouju_3: -2031423356
+      shouju_30: 1719565877
+      shouju_31: -694288113
+      shouju_32: -1955337086
+      shouju_33: 2017703319
+      shouju_34: 1764676294
+      shouju_35: 9136789
+      shouju_4: -39723767
+      shouju_5: -1556271846
+      shouju_6: 1128911202
+      shouju_7: -1797137096
+      shouju_8: -1620709762
+      shouju_9: -666913779
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

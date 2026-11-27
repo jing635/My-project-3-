@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,7 +33,9 @@ public class ChooseCharacterPanel : BasePanel
             }
             //换到加载界面，异步加载战斗场景
             UIManager.Instance.HidePanel<ChooseCharacterPanel>();
-            NetMgr.Instance.Battle.Send(new ChooseCharacterReq() { CharacterName1 = FristCharacter.transform.Find("CharacterName").GetComponent<Text>().text, 
+            NetMgr.Instance.Battle.Send(new ChooseCharacterReq() {  userId = GameData.UserId,
+                                                                    roomId = GameData.Roomid,
+                                                                    CharacterName1 = FristCharacter.transform.Find("CharacterName").GetComponent<Text>().text, 
                                                                     CharacterName2 = SecondCharacter.transform.Find("CharacterName").GetComponent<Text>().text });
             //UIManager.Instance.ShowPanel<LoadingPanel>();
         });
@@ -58,9 +59,9 @@ public class ChooseCharacterPanel : BasePanel
             GameObject page = Instantiate(ChooseCharacterPage);
             page.transform.SetParent(tf, false);
 
-            for (int j = 0; j < 20; j++)
+            for (int j = 0; j < 15; j++)
             {
-                int index = i * 20 + j;
+                int index = i * 15 + j;
                 if (index >= datas.Count) break;
 
                 GameObject btnObj = Instantiate(ChooseCharacterButton);

@@ -66,6 +66,7 @@ public class GameLobbyPanel : BasePanel
             StopCoroutine(TickCorotine);
             panel.btnCancel.interactable = false;
 
+            GameData.Roomid = res.roomId; 
             NetMgr.Instance.Battle.Connect(res.ip, res.port);
             UIManager.Instance.HidePanel<MatchPanel>();
             UIManager.Instance.ShowPanel<ChooseCharacterPanel>();

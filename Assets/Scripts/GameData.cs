@@ -6,6 +6,7 @@ using UnityEngine;
 public static class GameData
 {
     public static int UserId;
+    public static int Roomid;
     public static string UserName = "";
     public static bool IsPlayMusic = true;
     public static bool IsPlaySound = true;
