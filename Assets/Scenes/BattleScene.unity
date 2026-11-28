@@ -1165,7 +1165,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d21ce3c2037ae7409bc45812d4498d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 7
+  roleRoot: {fileID: 0}
+  Enemy: {fileID: 0}
+  moveSpeed: 6
+  a1Time: 0.28
+  a2Time: 0.28
+  a3Time: 0.42
+  skillTime: 0.7
+  hitTime: 0.32
+  knockedDownTime: 0.9
+  maxHp: 300
+  knockUpSpeed: 9
+  gravity: -35
+  groundY: 0
 --- !u!224 &653441894
 RectTransform:
   m_ObjectHideFlags: 0
