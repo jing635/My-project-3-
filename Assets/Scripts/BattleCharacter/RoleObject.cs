@@ -27,16 +27,10 @@ public class RoleObject : MonoBehaviour
     public float moveSpeed = 6f;
 
     [Header("动作时长（秒）—— 帧同步后这些必须进配置表")]
-    public float a1Time = 0.28f;
-    public float a2Time = 0.28f;
-    public float a3Time = 0.42f;
-    public float skillTime = 0.70f;
-    public float hitTime = 0.32f;
     public float knockedDownTime = 0.90f;
 
     [Header("战斗")]
     public int maxHp = 300;
-    public float knockUpSpeed = 9f;         // 击飞的初速度
     public float gravity = -35f;
     public float groundY = 0f;              // 地面高度
 
@@ -49,10 +43,9 @@ public class RoleObject : MonoBehaviour
     private SpriteRenderer roleRenderer;
     private Animator roleAnimator;
 
+    private float vx;
     private float vy;                 // 竖直速度
     private bool onGround = true;
-    private float stateTime;          // 当前状态已持续多久
-    private float stateDuration;      // 该状态强制时长，0 = 无限（由物理决定）
     private int comboIndex;           // 0/1/2
     private bool comboQueued;         // 连段输入缓存
 
@@ -104,12 +97,6 @@ public class RoleObject : MonoBehaviour
     {
         if (State == RoleState.Dead) return;
 
-        stateTime += dt;
-
-        // ---- 1. 计时状态到点 ----
-        if (HasTimer && stateTime >= stateDuration)
-            EndTimedState();
-
         // ---- 2. 物理（重力、落地）----
         ApplyGravity(dt);
 
@@ -120,7 +107,7 @@ public class RoleObject : MonoBehaviour
             if (IsAttacking && stateTime > stateDuration * 0.4f && input.attack)
                 comboQueued = true;
 
-            if (roleAnimator.GetAnimatorTransitionInfo(0).IsName("skill1"))
+            if (State == RoleState.Skill1)
             {
                 Vector2 p = transform.position;
                 p.x += input.horizontal * moveSpeed * dt;
@@ -171,22 +158,6 @@ public class RoleObject : MonoBehaviour
     {
         SetState(s, skillTime);
         HitCheck();
-    }
-
-    private void EndTimedState()
-    {
-        // 平A 结束：有缓存就连下一段
-        if (IsAttacking)
-        {
-            if (comboQueued && comboIndex < 2)
-            {
-                EnterAttack(comboIndex + 1);
-                return;
-            }
-            comboIndex = 0;
-        }
-
-        SetState(RoleState.Idle);
     }
 
     // ================== 受击 ==================
@@ -243,11 +214,13 @@ public class RoleObject : MonoBehaviour
         vy += gravity * dt;
 
         Vector3 p = transform.position;
+        p.x += vx * dt;
         p.y += vy * dt;
 
         if (p.y <= groundY)
         {
             p.y = groundY;
+            vx = 0f;
             vy = 0f;
             onGround = true;
 
@@ -306,11 +279,8 @@ public class RoleObject : MonoBehaviour
 
     // ================== 命中判定（阶段 4 再填）==================
 
-    protected virtual void HitCheck()
+    protected virtual void HitCheck(float id)
     {
-        // 现在先空着。等做了攻击盒再实现：
-        // 1. 算出攻击盒位置（面前 X 距离）
-        // 2. 和 Enemy 的受击盒比对
-        // 3. 命中 → Enemy.TakeHit / TakeKnockUp
+        
     }
 }

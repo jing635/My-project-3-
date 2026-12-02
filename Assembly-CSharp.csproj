@@ -76,6 +76,7 @@
     <Compile Include="Assets\XLua\Gen\UnityEngine_ResourcesWrap.cs" />
     <Compile Include="Assets\XLua\Examples\08_Hotfix\HotfixTest.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_Foo2ParentWrap.cs" />
+    <Compile Include="Assets\Scripts\ExcelData\DataClass\shouju.cs" />
     <Compile Include="Assets\XLua\Gen\Tutorial_ICalcWrap.cs" />
     <Compile Include="Assets\XLua\Src\TemplateEngine\TemplateEngine.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_Foo1ChildWrap.cs" />
@@ -167,6 +168,7 @@
     <Compile Include="Assets\XLua\Gen\XLuaTest_MyStructWrap.cs" />
     <Compile Include="Assets\XLua\Examples\12_ReImplementInLua\ReImplementInLua.cs" />
     <Compile Include="Assets\XLua\Gen\Tutorial_CSCallLua_ItfDBridge.cs" />
+    <Compile Include="Assets\Scripts\BinaryDataMgr.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_InvokeLua_ICalcBridge.cs" />
     <Compile Include="Assets\XLua\Src\LuaBase.cs" />
     <Compile Include="Assets\XLua\Src\InternalGlobals.cs" />
@@ -178,6 +180,7 @@
     <Compile Include="Assets\XLua\Examples\08_Hotfix\StatefullTest.cs" />
     <Compile Include="Assets\XLua\Gen\Tutorial_DerivedClassExtensionsWrap.cs" />
     <Compile Include="Assets\Scripts\ABMgr.cs" />
+    <Compile Include="Assets\Scripts\DmgCheck.cs" />
     <Compile Include="Assets\Scripts\UI\RegisterPanel.cs" />
     <Compile Include="Assets\Scripts\Protocol\Msg.cs" />
     <Compile Include="Assets\XLua\Examples\05_NoGc\NoGc.cs" />

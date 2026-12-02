@@ -11,3 +11,4 @@ public struct RoleInput
     public bool skill2;
     public bool skill3;
 }
+
