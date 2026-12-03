@@ -1,4 +1,4 @@
-public class shouju
+public class shouju1Dmg
 {
     public float f_id;
     public string  f_Check_Range;

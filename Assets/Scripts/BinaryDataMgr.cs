@@ -23,10 +23,6 @@ public class BinaryDataMgr
         
     }
 
-    public void InitData()
-    {
-        
-    }
     /// <summary>
     /// 加载Excel表的2进制数据到内存
     /// </summary>
@@ -35,7 +31,7 @@ public class BinaryDataMgr
     public void LoadTable<T,K>()
     {
         //读取 excel表对应的2进制文件来进行解析
-        using (FileStream fs = File.Open(DATA_BINARY_PATH + typeof(K).Name + "t",FileMode.Open,FileAccess.Read))
+        using (FileStream fs = File.Open(DATA_BINARY_PATH + typeof(K).Name + ".t",FileMode.Open,FileAccess.Read))
         {
             byte[] bytes = new byte[fs.Length];
             fs.Read(bytes,0,bytes.Length);
@@ -76,7 +72,7 @@ public class BinaryDataMgr
                         info.SetValue(dataObj,BitConverter.ToSingle(bytes,index));
                         index += 4;
                     }
-                    else if (info.FieldType == typeof(float))
+                    else if (info.FieldType == typeof(bool))
                     {
                         info.SetValue(dataObj,BitConverter.ToBoolean(bytes,index));
                         index += 1;
@@ -93,7 +89,7 @@ public class BinaryDataMgr
                 object dicObject = containerType.GetField("dataDic").GetValue(containerobj);
                 MethodInfo mInfo = dicObject.GetType().GetMethod("Add");
                 object keyValue = classType.GetField(keyName).GetValue(dataObj);
-                mInfo.Invoke(dicObject, new object[] { keyName,dataObj });
+                mInfo.Invoke(dicObject, new object[] { keyValue, dataObj });
 
             }
 

@@ -48,6 +48,7 @@ public class ExcelTool
                 GenerateExcelBinary(table);
             }
         }
+        AssetDatabase.Refresh();
 
     }
 
