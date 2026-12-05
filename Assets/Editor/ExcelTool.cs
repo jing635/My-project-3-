@@ -82,7 +82,7 @@ public class ExcelTool
 
         string str = "using System.Collections.Generic;\n";
 
-        str += "public class " + table.TableName + "Container" + "\n{\n";
+        str += "public class " + table.TableName + "Container ； Container" + "\n{\n";
         str += "    public Dictionary<" + rowType[keyIndex].ToString() +"," + table.TableName + 
                 "> dataDic = new Dictionary<" + rowType[keyIndex].ToString() +"," + table.TableName + ">();\n";
         str += "}";

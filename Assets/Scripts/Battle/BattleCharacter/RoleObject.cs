@@ -73,6 +73,19 @@ public class RoleObject : MonoBehaviour
    
         Hp = maxHp;
     }
+
+        /// <summary>左边朝右（+1）、右边朝左（-1），同时翻贴图</summary>
+    public void SetFacing(float facing)
+    {
+        Facing = facing >= 0f ? 1f : -1f;
+
+        if (roleRoot != null)
+        {
+            Vector3 s = roleRoot.localScale;
+            s.x = Mathf.Abs(s.x) * Facing;
+            roleRoot.localScale = s;
+        }
+    }
 }
 
    

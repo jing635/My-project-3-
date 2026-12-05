@@ -102,13 +102,11 @@ public class BinaryDataMgr
     /// <summary>
     /// 得到一张表地信息
     /// </summary>
-    /// <typeparam name="T">容器类名</typeparam>
-    public T GetTable<T>() where T:class
+    /// <typeparam </typeparam>
+    public Container GetTable(string tableName)
     {
-        string tableName = typeof(T).Name;
         if(tableDic.ContainsKey(tableName))
-            return tableDic[tableName] as T;
+            return tableDic[tableName] as Container;
         return null;
-
     }
 }

@@ -17,6 +17,13 @@ public class NetMgr : MonoBehaviour
         Lobby = new NetConnection("大厅服");
         Battle = new NetConnection("战斗服");
         DontDestroyOnLoad(gameObject);
+
+          // 开局数据只有一个入口：收到就交给 BattleDataMgr（落 BattleInfo → 弹加载界面）
+        // 必须在发请求之前订阅，否则服务器的回包会被 NetConnection 直接丢掉（日志：没注册处理函数的消息号 306）
+        Battle.On<ChooseCharacterRes>(BattleDataMgr.OnChooseCharacterRes);
+
+        // 302 顺手处理一下，免得出“未知消息号”的警告
+        Battle.On<JoinBattleRes>(res => Debug.Log("[战斗服] " + res.message + "（code=" + res.code + "）"));
     }
 
     private void Update()

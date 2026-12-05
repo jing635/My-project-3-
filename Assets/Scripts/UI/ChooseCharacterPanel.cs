@@ -31,13 +31,12 @@ public class ChooseCharacterPanel : BasePanel
             {
                 return;
             }
-            //换到加载界面，异步加载战斗场景
-            UIManager.Instance.HidePanel<ChooseCharacterPanel>();
+            
+            
             NetMgr.Instance.Battle.Send(new ChooseCharacterReq() {  userId = GameData.UserId,
                                                                     roomId = GameData.Roomid,
                                                                     CharacterName1 = FristCharacter.transform.Find("CharacterName").GetComponent<Text>().text, 
                                                                     CharacterName2 = SecondCharacter.transform.Find("CharacterName").GetComponent<Text>().text });
-            //UIManager.Instance.ShowPanel<LoadingPanel>();
         });
     }
 
