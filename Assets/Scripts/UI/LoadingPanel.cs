@@ -8,35 +8,57 @@ using UnityEngine.SceneManagement;
 
 public class LoadingPanel : BasePanel
 {
-    public UnityEngine.UI.Image CharacterImage1;
-    public UnityEngine.UI.Image CharacterImage2;
-    public UnityEngine.UI.Image CharacterImage3;
-    public UnityEngine.UI.Image CharacterImage4;
-    public TextMeshProUGUI CharacterName1;
-    public TextMeshProUGUI CharacterName2; 
-    public TextMeshProUGUI CharacterName3;
-    public TextMeshProUGUI CharacterName4;
+    public TextMeshProUGUI user1NameText;
+    public TextMeshProUGUI user2NameText;
 
-
+    private bool isFrist;
 
     public override void Init()
     {
-        NetMgr.Instance.Battle.On<ChooseCharacterRes>(OnChooseCharacterRes);
+        
     }
 
-    private void OnChooseCharacterRes(ChooseCharacterRes res)
+    public override void ShowMe()
     {
-        CharacterImage1.sprite = ABMgr.Instance().LoadRes<Sprite>("character",GameData.characterDatas.characterdatas.Find(c => c.CharacterName == res.CharacterName1).CharacterImage);
-        CharacterImage2.sprite = ABMgr.Instance().LoadRes<Sprite>("character",GameData.characterDatas.characterdatas.Find(c => c.CharacterName == res.CharacterName2).CharacterImage);
-        CharacterImage3.sprite = ABMgr.Instance().LoadRes<Sprite>("character",GameData.characterDatas.characterdatas.Find(c => c.CharacterName == res.CharacterName3).CharacterImage);
-        CharacterImage4.sprite = ABMgr.Instance().LoadRes<Sprite>("character",GameData.characterDatas.characterdatas.Find(c => c.CharacterName == res.CharacterName4).CharacterImage);
+        base.ShowMe();
 
-        CharacterName1.text = res.CharacterName1;
-        CharacterName2.text = res.CharacterName2;
-        CharacterName3.text = res.CharacterName3;
-        CharacterName4.text = res.CharacterName4;
+        if(isFrist)
+        {
+            GameObject loadingCharacterPrefab = Resources.Load<GameObject>("UI/LoadingCharacter");
+            GameObject character1Obj = Instantiate(loadingCharacterPrefab, this.transform);
+            character1Obj.GetComponent<LoadingCharacter>().SetCharacter(BattleInfo.MyTeam[0].CharacterName);
+            character1Obj.GetComponent<RectTransform>().anchoredPosition = new Vector2(-300, 0);
+
+            GameObject character2Obj = Instantiate(loadingCharacterPrefab, this.transform);
+            character2Obj.GetComponent<LoadingCharacter>().SetCharacter(BattleInfo.MyTeam[1].CharacterName);
+            character2Obj.GetComponent<RectTransform>().anchoredPosition = new Vector2(-700, 0);
+
+            GameObject character3Obj = Instantiate(loadingCharacterPrefab, this.transform);
+            character3Obj.GetComponent<LoadingCharacter>().SetCharacter(BattleInfo.EnemyTeam[0].CharacterName);
+            character3Obj.GetComponent<RectTransform>().anchoredPosition = new Vector2(300, 0);
+
+            GameObject character4Obj = Instantiate(loadingCharacterPrefab, this.transform);
+            character4Obj.GetComponent<LoadingCharacter>().SetCharacter(BattleInfo.EnemyTeam[1].CharacterName);
+            character4Obj.GetComponent<RectTransform>().anchoredPosition = new Vector2(700, 0);
+
+            
+        }
+
+        else
+        {
+            GameObject loadingCharacterPrefab = Resources.Load<GameObject>("UI/LoadingCharacter");
+            GameObject character1Obj = Instantiate(loadingCharacterPrefab, this.transform);
+            character1Obj.GetComponent<LoadingCharacter>().SetCharacter(BattleInfo.myCurrentCharacter.CharacterName);
+            character1Obj.GetComponent<RectTransform>().anchoredPosition = new Vector2(-300, 0);
+
+            GameObject character2Obj = Instantiate(loadingCharacterPrefab, this.transform);
+            character2Obj.GetComponent<LoadingCharacter>().SetCharacter(BattleInfo.enemyCurrentCharacter.CharacterName);
+            character2Obj.GetComponent<RectTransform>().anchoredPosition = new Vector2(300, 0);
+
+        }
     }
-    
+
+   
     private IEnumerable LoadBattleScene()
     {
         SceneManager.LoadSceneAsync("BattleScene");

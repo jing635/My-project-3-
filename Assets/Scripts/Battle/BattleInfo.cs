@@ -44,6 +44,4 @@ public static class BattleInfo
     public static CharacterData[] MyTeam = new CharacterData[2];
     public static CharacterData[] EnemyTeam = new CharacterData[2];
 
-
-
 }
