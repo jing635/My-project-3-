@@ -129,6 +129,7 @@
     <Compile Include="Assets\XLua\Gen\UnityEngine_QuaternionWrap.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_RendererWrap.cs" />
     <Compile Include="Assets\XLua\Src\MethodWarpsCache.cs" />
+    <Compile Include="Assets\Scripts\UI\LoadingCharacter.cs" />
     <Compile Include="Assets\XLua\Src\ObjectPool.cs" />
     <Compile Include="Assets\Scripts\Battle\BattleCharacter\PlayerObject.cs" />
     <Compile Include="Assets\XLua\Gen\System_Collections_Generic_List_1_System_Int32_Wrap.cs" />
