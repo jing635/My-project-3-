@@ -33,7 +33,7 @@ public class LoadingPanel : BasePanel
     public PlayerObject rightPlayer;   // playerIndex 1，场景右边
 
     [Header("战斗 HUD（拖，加载完刷一下）")]
-    public BattePanel battePanel;
+    public BattlePanel battePanel;
 
     public override void Init()
     {
