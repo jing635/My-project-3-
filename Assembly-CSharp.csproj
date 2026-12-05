@@ -79,6 +79,7 @@
     <Compile Include="Assets\XLua\Gen\Tutorial_ICalcWrap.cs" />
     <Compile Include="Assets\XLua\Src\TemplateEngine\TemplateEngine.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_Foo1ChildWrap.cs" />
+    <Compile Include="Assets\Scripts\Battle\BattleCharacter\AIObject.cs" />
     <Compile Include="Assets\Scripts\LuaMgr.cs" />
     <Compile Include="Assets\XLua\Examples\06_Coroutine\CoroutineTest.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_ColorWrap.cs" />
@@ -93,6 +94,7 @@
     <Compile Include="Assets\XLua\Gen\XLuaTest_Foo1ParentWrap.cs" />
     <Compile Include="Assets\XLua\Src\LuaEnv.cs" />
     <Compile Include="Assets\XLua\Examples\07_AsyncTest\AsyncTest.cs" />
+    <Compile Include="Assets\Scripts\Battle\BattleCharacter\RoleInputSources.cs" />
     <Compile Include="Assets\Scripts\UI\GameLobbyPanel.cs" />
     <Compile Include="Assets\XLua\Tutorial\CSharpCallLua\CSCallLua.cs" />
     <Compile Include="Assets\XLua\Src\CopyByValue.cs" />
@@ -109,10 +111,10 @@
     <Compile Include="Assets\Scripts\ExcelData\DataClass\shouju1Dmg.cs" />
     <Compile Include="Assets\XLua\Gen\PackUnpack.cs" />
     <Compile Include="Assets\Scripts\Protocol\Frame.cs" />
+    <Compile Include="Assets\Scripts\Battle\BattleCharacter\RoleInput.cs" />
     <Compile Include="Assets\XLua\Examples\11_RawObject\RawObjectTest.cs" />
     <Compile Include="Assets\XLua\Src\SignatureLoader.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_MonoBehaviourWrap.cs" />
-    <Compile Include="Assets\Scripts\BattleCharacter\AIObject.cs" />
     <Compile Include="Assets\XLua\Src\TypeExtensions.cs" />
     <Compile Include="Assets\XLua\Examples\08_Hotfix\HotfixTest2.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_SkinnedMeshRendererWrap.cs" />
@@ -128,10 +130,10 @@
     <Compile Include="Assets\XLua\Gen\UnityEngine_RendererWrap.cs" />
     <Compile Include="Assets\XLua\Src\MethodWarpsCache.cs" />
     <Compile Include="Assets\XLua\Src\ObjectPool.cs" />
+    <Compile Include="Assets\Scripts\Battle\BattleCharacter\PlayerObject.cs" />
     <Compile Include="Assets\XLua\Gen\System_Collections_Generic_List_1_System_Int32_Wrap.cs" />
     <Compile Include="Assets\Scripts\GameRoot.cs" />
     <Compile Include="Assets\Scripts\UI\LoadingPanel.cs" />
-    <Compile Include="Assets\Scripts\BattleCharacter\RoleInputSources.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_Foo2ChildWrap.cs" />
     <Compile Include="Assets\Scripts\UI\SettingPanel.cs" />
     <Compile Include="Assets\Scripts\ExcelData\ContainerClass\shouju1DmgContainer.cs" />
@@ -139,10 +141,10 @@
     <Compile Include="Assets\Scripts\UI\LoginPanel.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_Ray2DWrap.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_NoGcWrap.cs" />
+    <Compile Include="Assets\Scripts\Battle\BattleInfo.cs" />
     <Compile Include="Assets\Scripts\Music\AudioInfo.cs" />
     <Compile Include="Assets\Scripts\UI\CharacterPanel.cs" />
     <Compile Include="Assets\XLua\Tutorial\LoadLuaScript\ByFile\ByFile.cs" />
-    <Compile Include="Assets\Scripts\BattleInfo.cs" />
     <Compile Include="Assets\XLua\Src\GenericDelegateBridge.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_LightWrap.cs" />
     <Compile Include="Assets\Scripts\PageTool.cs" />
@@ -151,7 +153,6 @@
     <Compile Include="Assets\XLua\Gen\Tutorial_BaseClassWrap.cs" />
     <Compile Include="Assets\XLua\Src\LuaTable.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_RayWrap.cs" />
-    <Compile Include="Assets\Scripts\BattleCharacter\PlayerObject.cs" />
     <Compile Include="Assets\XLua\Gen\System_Collections_IEnumeratorBridge.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_DebugWrap.cs" />
     <Compile Include="Assets\XLua\Src\Utils.cs" />
@@ -159,10 +160,10 @@
     <Compile Include="Assets\XLua\Gen\UnityEngine_AnimationCurveWrap.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_FooExtensionWrap.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_BehaviourWrap.cs" />
+    <Compile Include="Assets\Scripts\Battle\BattleCharacter\RoleObject.cs" />
     <Compile Include="Assets\Scripts\UI\PackViewController.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_FooWrap.cs" />
     <Compile Include="Assets\XLua\Src\StaticLuaCallbacks.cs" />
-    <Compile Include="Assets\Scripts\BattleCharacter\RoleObject.cs" />
     <Compile Include="Assets\XLua\Gen\System_ObjectWrap.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_Vector3Wrap.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_GameObjectWrap.cs" />
@@ -192,7 +193,7 @@
     <Compile Include="Assets\Scripts\UI\BattePanel.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaGenAutoRegister.cs" />
     <Compile Include="Assets\XLua\Src\CodeEmit.cs" />
-    <Compile Include="Assets\Scripts\BattleCharacter\RoleInput.cs" />
+    <Compile Include="Assets\Scripts\Battle\BattleDataMgr.cs" />
     <Compile Include="Assets\Scripts\ExcelData\ContainerClass\shouju1ActionContainer.cs" />
     <Compile Include="Assets\Scripts\UI\ChooseCharacterPanel.cs" />
     <Compile Include="Assets\XLua\Tutorial\LuaCallCSharp\LuaCallCs.cs" />
