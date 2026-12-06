@@ -16,7 +16,6 @@ public class RoleObject : MonoBehaviour
 {
     [Header("引用")]
     public Transform roleRoot;          // 挂 SpriteRenderer + Animator + DmgCheck 的子物体
-    public RoleObject Enemy;
 
     [Header("角色")]
     public int roleId = 1;
@@ -26,11 +25,12 @@ public class RoleObject : MonoBehaviour
     public float moveSpeed = 6f;
 
     [Header("受击 / 倒地")]
-    public float hurtTime = 0.35f;
+    public float hurtTime;
     public float knockedDownTime = 0.9f;
     public float gravity = -35f;
+    public float groundX = 0f;
     public float groundY = 0f;
-    public float bodyRadius = 0.5f;
+
 
     public RoleInputSource InputSource;
 
@@ -48,7 +48,6 @@ public class RoleObject : MonoBehaviour
     private float stateDuration;
     private bool comboQueued;
 
-    private float vy;
     private bool onGround = true;
 
     private bool IsFree
