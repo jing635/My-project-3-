@@ -112,8 +112,6 @@ public class LoadingPanel : BasePanel
         leftPlayer.Apply(leftInfo, 0, leftCtrl, leftActions, leftDmgs);
         rightPlayer.Apply(rightInfo, 1, rightCtrl, rightActions, rightDmgs);
 
-        leftPlayer.Enemy = rightPlayer;
-        rightPlayer.Enemy = leftPlayer;
 
         if (battePanel != null) battePanel.Refresh();
 

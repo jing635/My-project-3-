@@ -6,8 +6,11 @@ using UnityEngine.SceneManagement;
 /// 收到开局数据 → 初始化 BattleInfo → 直接进战斗场景。
 /// 后面的「加载状态机 / 表」交给场景里的 LoadingPanel 做（它的引用都是拖的）。
 /// </summary>
-public static class BattleDataMgr
+public  class BattleDataMgr
 {
+    private static BattleDataMgr instance = new BattleDataMgr();
+    public static BattleDataMgr Instance => instance;
+    private BattleDataMgr() { }
     public static void OnChooseCharacterRes(ChooseCharacterRes res)
     {
         Debug.Log("[BattleDataMgr] 收到开局数据：房间 " + res.roomId + " playerIndex=" + res.playerIndex);
