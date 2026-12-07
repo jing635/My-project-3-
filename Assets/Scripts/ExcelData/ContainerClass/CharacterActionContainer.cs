@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-public class CharacterActionContainer
+public class CharacterActionContainer 
 {
-    public Dictionary<float,CharacterAction> dataDic = new Dictionary<float,CharacterAction>();
+    public Dictionary<string,CharacterAction> dataDic = new Dictionary<string,CharacterAction>();
 }
