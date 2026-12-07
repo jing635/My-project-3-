@@ -9,6 +9,8 @@ using UnityEngine;
 /// </summary>
 public static class BattleInfo
 {
+    public static CharacterActionContainer actionTable;
+    public static CharacterDmgContainer dmgTable;
     public const int SlotCount = 4;
 
     public static bool IsReady { get; private set; }

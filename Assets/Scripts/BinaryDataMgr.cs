@@ -103,10 +103,10 @@ public class BinaryDataMgr
     /// 得到一张表地信息
     /// </summary>
     /// <typeparam </typeparam>
-    public Container GetTable(string tableName)
+    public T GetTable<T>() 
     {
-        if(tableDic.ContainsKey(tableName))
-            return tableDic[tableName] as Container;
-        return null;
+        if(tableDic.ContainsKey(typeof(T).Name))
+            return (T)tableDic[typeof(T).Name];
+        return default(T);
     }
 }

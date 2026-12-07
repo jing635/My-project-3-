@@ -1,6 +1,6 @@
-public class shouju1Dmg
+public class CharacterDmg
 {
-    public float f_id;
+    public string f_id;
     public string  f_Check_Range;
     public float f_HitTime;
     public float f_HitDis;

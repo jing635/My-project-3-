@@ -2,6 +2,8 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System;
+
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -94,23 +96,22 @@ public class LoadingPanel : BasePanel
         CharacterData leftInfo = BattleInfo.IsLeftPlayer ? mine : theirs;
         CharacterData rightInfo = BattleInfo.IsLeftPlayer ? theirs : mine;
 
-        Container leftActions = null, rightActions = null;
-        Container leftDmgs = null, rightDmgs = null;
+        
         RuntimeAnimatorController leftCtrl = null, rightCtrl = null;
 
         SetProgress(0.05f, "加载 " + leftInfo.CharacterName + " …");
         yield return LoadChara(leftInfo,
-            a => leftActions = a, d => leftDmgs = d, c => leftCtrl = c,
+            c => leftCtrl = c,
             p => SetProgress(Mathf.Lerp(0.05f, 0.5f, p), "加载 " + leftInfo.CharacterName + " 的动画/伤害表…"));
 
         SetProgress(0.5f, "加载 " + rightInfo.CharacterName + " …");
         yield return LoadChara(rightInfo,
-            a => rightActions = a, d => rightDmgs = d, c => rightCtrl = c,
+            c => rightCtrl = c,
             p => SetProgress(Mathf.Lerp(0.5f, 0.95f, p), "加载 " + rightInfo.CharacterName + " 的动画/伤害表…"));
 
         // 贴到两个 player 上（左边永远是 playerIndex 0）
-        leftPlayer.Apply(leftInfo, 0, leftCtrl, leftActions, leftDmgs);
-        rightPlayer.Apply(rightInfo, 1, rightCtrl, rightActions, rightDmgs);
+        leftPlayer.Apply(leftInfo, 0, leftCtrl);
+        rightPlayer.Apply(rightInfo, 1, rightCtrl);
 
 
         if (battePanel != null) battePanel.Refresh();
@@ -126,8 +127,6 @@ public class LoadingPanel : BasePanel
 
     /// <summary>加载一个角色：状态机 + 动画表 + 伤害表（一次只处理一个角色）</summary>
     private IEnumerator LoadChara(CharacterData info,
-                                 System.Action<Container> onActions,
-                                 System.Action<Container> onDmgs,
                                  System.Action<RuntimeAnimatorController> onCtrl,
                                  System.Action<float> onProgress)
     {
@@ -147,15 +146,7 @@ public class LoadingPanel : BasePanel
         if (onCtrl != null) onCtrl(ctrl);
         if (onProgress != null) onProgress(0.3f);
         yield return null;
-
-        // ---- 动画表 ----
-        if (onActions != null) onActions(LoadActionTable(info.CharacterName));
-        if (onProgress != null) onProgress(0.7f);
-        yield return null;
-
-        // ---- 伤害表 ----
-        if (onDmgs != null) onDmgs(LoadDmgTable(info.CharacterName));
-        if (onProgress != null) onProgress(1f);
+   
     }
 
     // ==================== 资源 / 表 ====================
@@ -172,40 +163,6 @@ public class LoadingPanel : BasePanel
         return c;
     }
 
-    private static Container LoadActionTable(string key)
-    {
-        try
-        {
-            Container table = BinaryDataMgr.Instance.GetTable(key + "ActionContainer");
-            if (table != null) return table;
-
-            BinaryDataMgr.Instance.LoadTable<shouju1ActionContainer, shouju1Action>();
-            return BinaryDataMgr.Instance.GetTable(key + "ActionContainer");
-        }
-        catch (System.Exception e)
-        {
-            Debug.LogError("[LoadingPanel] 动画表加载失败：" + e.Message);
-            return null;
-        }
-    }
-
-    private static Container LoadDmgTable(string key)
-    {
-        try
-        {
-            Container table = BinaryDataMgr.Instance.GetTable(key + "DmgContainer");
-            if (table != null) return table;
-
-            BinaryDataMgr.Instance.LoadTable<shouju1DmgContainer, shouju1Dmg>();
-            return BinaryDataMgr.Instance.GetTable(key + "DmgContainer");
-        }
-        catch (System.Exception e)
-        {
-            // shouju1Dmg.t 现在是旧版（少 f_Check_Range），这里会报，重新导一次表
-            Debug.LogError("[LoadingPanel] 伤害表加载失败：" + e.Message);
-            return null;
-        }
-    }
 
     // ==================== 小工具 ====================
     private void SetSlot(int i, CharacterData data, bool mine)

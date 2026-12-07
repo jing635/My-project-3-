@@ -11,6 +11,7 @@ public  class BattleDataMgr
     private static BattleDataMgr instance = new BattleDataMgr();
     public static BattleDataMgr Instance => instance;
     private BattleDataMgr() { }
+
     public static void OnChooseCharacterRes(ChooseCharacterRes res)
     {
         Debug.Log("[BattleDataMgr] 收到开局数据：房间 " + res.roomId + " playerIndex=" + res.playerIndex);
@@ -32,5 +33,10 @@ public  class BattleDataMgr
 
         // 3. 进战斗场景；LoadingPanel 是场景里的物体，进来就自己开始第一次加载
         SceneManager.LoadScene("BattleScene");
+        BinaryDataMgr.Instance.LoadTable<CharacterActionContainer, CharacterAction>();  
+        BinaryDataMgr.Instance.LoadTable<CharacterDmgContainer, CharacterDmg>();
+
+        BattleInfo.actionTable = BinaryDataMgr.Instance.GetTable<CharacterActionContainer>();
+        BattleInfo.dmgTable = BinaryDataMgr.Instance.GetTable<CharacterDmgContainer>();
     }
 }
