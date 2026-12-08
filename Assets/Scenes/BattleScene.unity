@@ -1030,11 +1030,14 @@ MonoBehaviour:
   roleId: 1
   maxHp: 300
   moveSpeed: 6
-  hurtTime: 0.35
   knockedDownTime: 0.9
   gravity: -35
   groundY: 0
-  bodyRadius: 0.5
+  attackActionId: 1.1
+  skill1ActionId: 2
+  skill2ActionId: 3
+  skill3ActionId: 4
+  invincibleAlpha: 0.45
   animator: {fileID: 0}
   playerIndex: -1
   isLocal: 0
@@ -1048,6 +1051,9 @@ MonoBehaviour:
     Skill1: 
     Skill2: 
     Skill3: 
+  substituteDistance: 1.2
+  substituteInvincible: 2
+  substituteCd: 15
 --- !u!224 &421079504
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1400,6 +1406,10 @@ MonoBehaviour:
   rightName: {fileID: 1345726588}
   leftHp: {fileID: 340656920}
   rightHp: {fileID: 43361266}
+  Skill1Cd: {fileID: 0}
+  Skill2Cd: {fileID: 0}
+  Skill3Cd: {fileID: 0}
+  SubstituteCd: {fileID: 0}
   loadingPanel: {fileID: 1447206478}
 --- !u!1 &651333572
 GameObject:
@@ -1532,11 +1542,14 @@ MonoBehaviour:
   roleId: 1
   maxHp: 300
   moveSpeed: 6
-  hurtTime: 0.35
   knockedDownTime: 0.9
   gravity: -35
   groundY: 0
-  bodyRadius: 0.5
+  attackActionId: 1.1
+  skill1ActionId: 2
+  skill2ActionId: 3
+  skill3ActionId: 4
+  invincibleAlpha: 0.45
   animator: {fileID: 0}
   playerIndex: -1
   isLocal: 0
@@ -1550,6 +1563,9 @@ MonoBehaviour:
     Skill1: 
     Skill2: 
     Skill3: 
+  substituteDistance: 1.2
+  substituteInvincible: 2
+  substituteCd: 15
 --- !u!1 &655073306
 GameObject:
   m_ObjectHideFlags: 0
