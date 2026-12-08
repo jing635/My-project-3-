@@ -33,6 +33,30 @@ public class BattlePanel : BasePanel
         Refresh();
     }
 
+    private void Update()
+    {
+        // 血条每帧刷（原来只在 Refresh 时刷一次，掉血不会动）
+        if (leftPlayer != null && leftHp != null) leftHp.value = leftPlayer.Hp;
+        if (rightPlayer != null && rightHp != null) rightHp.value = rightPlayer.Hp;
+
+        // 我在哪边，CD 就显示哪边的
+        PlayerObject me = BattleInfo.IsLeftPlayer ? leftPlayer : rightPlayer;
+        if (me == null) return;
+
+        SetCd(Skill1Cd, me.GetCdRatio(me.skill1ActionId));
+        SetCd(Skill2Cd, me.GetCdRatio(me.skill2ActionId));
+        SetCd(Skill3Cd, me.GetCdRatio(me.skill3ActionId));
+        SetCd(SubstituteCd, me.SubstituteCdRatio);
+    }
+
+    /// <summary>Slider 从满到空：1 = 刚放完，0 = 可以再用</summary>
+    private static void SetCd(Slider s, float ratio)
+    {
+        if (s == null) return;
+        s.maxValue = 1f;
+        s.value = ratio;
+    }
+
     /// <summary>LoadingPanel 加载完会调这个</summary>
     public void Refresh()
     {

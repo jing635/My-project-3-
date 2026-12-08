@@ -16,6 +16,21 @@ public class PlayerObject : RoleObject
     [Header("替身（K 键）")]
     public float substituteDistance = 1.2f;   // 落到敌人身后多远
     public float substituteInvincible = 2f;   // 碰撞盒消失多久
+    public float substituteCd = 15f;  
+    private float substituteReadyTime; 
+    public float SubstituteCdRemain
+    {
+        get { return Mathf.Max(0f, substituteReadyTime - Time.time); }
+    }
+    public float SubstituteCdRatio
+    {
+        get { return substituteCd <= 0f ? 0f : Mathf.Clamp01(SubstituteCdRemain / substituteCd); }
+    }
+
+    public bool IsSubstituteReady
+    {
+        get { return Time.time >= substituteReadyTime; }
+    }
 
     protected override void Awake()
     {
@@ -41,7 +56,8 @@ public class PlayerObject : RoleObject
 
         inputSource = isLocal ? new PlayerInputSource() : null;
         
-          ClearCd();   
+        ClearCd();   
+        substituteReadyTime = 0f;  
     }
 
     protected override void Update()
@@ -58,7 +74,10 @@ public class PlayerObject : RoleObject
     /// </summary>
     public void Substitution()
     {
-        if (!isLocal || !IsAlive || IsInvincible) return;
+        if (!isLocal || !IsAlive) return;
+
+        // CD 没好直接不响应
+        if (!IsSubstituteReady) return;
 
         RoleObject enemy = Enemy;
         if (enemy == null || !enemy.IsAlive)
@@ -67,20 +86,16 @@ public class PlayerObject : RoleObject
             return;
         }
 
-        // 敌人身后 = 敌人朝向的反方向
         float behindX = enemy.transform.position.x - enemy.Facing * substituteDistance;
 
         transform.position = new Vector3(behindX, groundY, transform.position.z);
-
-        // 面朝敌人
         SetFacing(enemy.transform.position.x - behindX);
 
-        // 清掉受击/击飞
         ResetToIdle();
-
-        // 碰撞盒消失
         SetInvincible(substituteInvincible);
 
-        Debug.Log("[PlayerObject] 替身：到 " + enemy.name + " 身后，无敌 " + substituteInvincible + " 秒");
+        substituteReadyTime = Time.time + substituteCd;   // ← 进 CD
+
+        Debug.Log("[PlayerObject] 替身：到 " + enemy.name + " 身后，CD " + substituteCd + " 秒");
     }
 }
