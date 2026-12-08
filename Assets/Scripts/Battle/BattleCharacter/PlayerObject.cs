@@ -1,40 +1,32 @@
 using UnityEngine;
 
 /// <summary>
-/// 场上的玩家角色。BattleScene 里两个 player 各挂一个。
-/// 谁在左谁在右只看服务器下发的 playerIndex：
-///   playerIndex 0 = 场景左边，1 = 场景右边
-/// 两边客户端看到的是同一幅画面，不做「我永远在左边」的镜像。
+/// 场上的玩家角色。playerIndex 0 = 左，1 = 右，两边画面一致。
 /// </summary>
 public class PlayerObject : RoleObject
 {
     [Header("动画状态机")]
-    public Animator animator;                 // Character 子物体上的 Animator，不填会自动找
+    public Animator animator;
 
-    [Header("战斗表（现在项目里只有 shouju1 这一套）")]
-    [System.NonSerialized] public Container actionTable;
-    [System.NonSerialized] public Container dmgTable;
+    [Header("身份（LoadingPanel 填）")]
+    public int playerIndex = -1;
+    public bool isLocal;
+    public CharacterData Info;
 
-    [Header("身份（LoadingPanel 的协程里填）")]
-    public int playerIndex = -1;              // 0 左 / 1 右
-    public bool isLocal;                      // 是不是我控制的那一个
-    public CharacterData Info;                // 这个位置是哪个角色
+    [Header("替身（K 键）")]
+    public float substituteDistance = 1.2f;   // 落到敌人身后多远
+    public float substituteInvincible = 2f;   // 碰撞盒消失多久
 
     protected override void Awake()
     {
         base.Awake();
 
         if (animator == null) animator = GetComponentInChildren<Animator>(true);
-        InputSource = null;                   // 谁吃键盘等 Apply 再定
+        inputSource = null;                   // 谁吃键盘等 Apply 再定
     }
 
-    /// <summary>
-    /// LoadingPanel 的协程里调用：身份 + 状态机 + 动画表 + 伤害表 一次贴上去。
-    /// </summary>
-    public void Apply(CharacterData info, int index,
-                      RuntimeAnimatorController controller,
-                      Container actions,
-                      Container dmgs)
+    /// <summary>LoadingPanel 的协程里调用：身份 + 状态机</summary>
+    public void Apply(CharacterData info, int index, RuntimeAnimatorController controller)
     {
         Info = info;
         playerIndex = index;
@@ -42,19 +34,51 @@ public class PlayerObject : RoleObject
 
         if (info != null) roleId = info.CharacterId;
 
-        // 换状态机
         if (animator != null && controller != null)
             animator.runtimeAnimatorController = controller;
 
-        // 挂表
-        actionTable = actions;
-        dmgTable = dmgs;
-
-        // 左边朝右、右边朝左；只翻贴图，不动位置
         SetFacing(index == 0 ? 1f : -1f);
 
-        // 只有我那一侧的 role 吃键盘（对面上哪来的输入后面接帧同步）
-        InputSource = isLocal ? new PlayerInputSource() : null;
+        inputSource = isLocal ? new PlayerInputSource() : null;
+    }
 
+    protected override void Update()
+    {
+        base.Update();
+
+        if (currentInput.substitute)
+            Substitution();
+    }
+
+    /// <summary>
+    /// 替身：瞬移到敌人身后，并让碰撞盒消失 substituteInvincible 秒。
+    /// 无敌期间 CheckDmg 检测不到，也打不掉血。
+    /// </summary>
+    public void Substitution()
+    {
+        if (!isLocal || !IsAlive || IsInvincible) return;
+
+        RoleObject enemy = Enemy;
+        if (enemy == null || !enemy.IsAlive)
+        {
+            Debug.LogWarning("[PlayerObject] 替身失败：Enemy 没拖");
+            return;
+        }
+
+        // 敌人身后 = 敌人朝向的反方向
+        float behindX = enemy.transform.position.x - enemy.Facing * substituteDistance;
+
+        transform.position = new Vector3(behindX, groundY, transform.position.z);
+
+        // 面朝敌人
+        SetFacing(enemy.transform.position.x - behindX);
+
+        // 清掉受击/击飞
+        ResetToIdle();
+
+        // 碰撞盒消失
+        SetInvincible(substituteInvincible);
+
+        Debug.Log("[PlayerObject] 替身：到 " + enemy.name + " 身后，无敌 " + substituteInvincible + " 秒");
     }
 }

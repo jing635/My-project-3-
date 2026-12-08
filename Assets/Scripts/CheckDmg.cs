@@ -48,9 +48,13 @@ public class CheckDmg : MonoBehaviour
 
         for(int i = 0; i < colliders.Length; i++)
         {
-            RoleObject target = colliders[i].GetComponent<RoleObject>();
+            RoleObject target = colliders[i].GetComponentInParent<RoleObject>();
             if (target != null && target != role)
             {
+                if(Mathf.Abs(target.transform.position.y - role.transform.position.y) > characterDmg.f_distance)
+                {
+                    return;
+                }
                 if(characterDmg.f_HitTime != 0f)
                 {
                     if (target.State == RoleState.KnockedUp)
