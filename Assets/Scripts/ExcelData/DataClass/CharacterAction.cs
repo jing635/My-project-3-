@@ -7,4 +7,5 @@ public class CharacterAction
     public int f_comboIndex;
     public string f_nextCombo;
     public float f_comboWindow;
+    public float f_cd;
 }

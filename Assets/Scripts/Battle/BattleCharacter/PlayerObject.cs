@@ -40,6 +40,8 @@ public class PlayerObject : RoleObject
         SetFacing(index == 0 ? 1f : -1f);
 
         inputSource = isLocal ? new PlayerInputSource() : null;
+        
+          ClearCd();   
     }
 
     protected override void Update()

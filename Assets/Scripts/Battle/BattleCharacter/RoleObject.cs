@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum RoleState
@@ -31,11 +32,11 @@ public class RoleObject : MonoBehaviour
     public float gravity = -35f;
     public float groundY = 0f;
 
-    [Header("招式 id（CharacterAction 的主键）")]
-    public string attackActionId = "1";   // 平A 起手
-    public string skill1ActionId = "2";
-    public string skill2ActionId = "3";
-    public string skill3ActionId = "4";
+    [Header("招式 id（CharacterAction 的主键，或只写后半段）")]
+    public string attackActionId ="1.1";   // 平A 起手：表里的 1.1.1
+    public string skill1ActionId = "2";       // 会解析成 1.2
+    public string skill2ActionId = "3";       // 1.3
+    public string skill3ActionId = "4";       // 1.4
 
     [Header("无敌表现（alpha 设 1 就是不透明）")]
     [Range(0f, 1f)] public float invincibleAlpha = 0.45f;
@@ -69,9 +70,11 @@ public class RoleObject : MonoBehaviour
     private float invincibleEndTime;
     private bool invincibleVisual;
 
+    // 招式 CD：key = 解析后的主键（"1.2"），value = 可以再用的时间点
+    private Dictionary<string, float> cdReadyTime = new Dictionary<string, float>();
+
     private bool IsFree { get { return State == RoleState.Idle || State == RoleState.Run; } }
 
-    // 表里 nextCombo 写 "0" / 空 表示没有下一段
     private bool HasNextCombo
     {
         get
@@ -101,7 +104,6 @@ public class RoleObject : MonoBehaviour
 
     protected virtual void Update()
     {
-        // 无敌时间到，碰撞盒 + 透明度恢复
         if (invincibleVisual && Time.time >= invincibleEndTime)
             SetInvincibleVisual(false);
 
@@ -149,13 +151,18 @@ public class RoleObject : MonoBehaviour
     private void UpdateFree()
     {
         if (currentInput.attack) { PlayAction(attackActionId, RoleState.Atk); return; }
-        if (currentInput.skill1) { PlayAction(skill1ActionId, RoleState.Skill); return; }
-        if (currentInput.skill2) { PlayAction(skill2ActionId, RoleState.Skill); return; }
-        if (currentInput.skill3) { PlayAction(skill3ActionId, RoleState.Skill); return; }
 
-        if (Mathf.Abs(currentInput.horizontal) > 0.01f)
+        // 技能要 CD 好了才能放
+        if (currentInput.skill1 && IsCdReady(skill1ActionId)) { PlayAction(skill1ActionId, RoleState.Skill); return; }
+        if (currentInput.skill2 && IsCdReady(skill2ActionId)) { PlayAction(skill2ActionId, RoleState.Skill); return; }
+        if (currentInput.skill3 && IsCdReady(skill3ActionId)) { PlayAction(skill3ActionId, RoleState.Skill); return; }
+
+        float h = currentInput.horizontal;
+        float v = currentInput.vertical;
+
+        if (Mathf.Abs(h) > 0.01f || Mathf.Abs(v) > 0.01f)
         {
-            Move(currentInput.horizontal, currentInput.vertical);
+            Move(h, v);
             SetState(RoleState.Run);
         }
         else
@@ -166,8 +173,11 @@ public class RoleObject : MonoBehaviour
 
     private void Move(float horizontal, float vertical)
     {
-        transform.position += new Vector3(horizontal * moveSpeed * Time.deltaTime, vertical * moveSpeed * Time.deltaTime, 0f);
-        SetFacing(horizontal);
+        transform.position += new Vector3(horizontal * moveSpeed * Time.deltaTime,
+                                          vertical * moveSpeed * Time.deltaTime, 0f);
+
+        // 只按上下的时候别把朝向翻来翻去
+        if (Mathf.Abs(horizontal) > 0.01f) SetFacing(horizontal);
     }
 
     // ================== 平A / 技能 ==================
@@ -176,21 +186,22 @@ public class RoleObject : MonoBehaviour
     {
         if (currentAction == null) { SetState(RoleState.Idle); return; }
 
-        // 平A 期间可以接技能（打断平A）
+        // 平A 期间可以接技能（要 CD 好了，打断平A）
         if (State == RoleState.Atk)
         {
-            if (currentInput.skill1) { PlayAction(skill1ActionId, RoleState.Skill); return; }
-            if (currentInput.skill2) { PlayAction(skill2ActionId, RoleState.Skill); return; }
-            if (currentInput.skill3) { PlayAction(skill3ActionId, RoleState.Skill); return; }
+            if (currentInput.skill1 && IsCdReady(skill1ActionId)) { PlayAction(skill1ActionId, RoleState.Skill); return; }
+            if (currentInput.skill2 && IsCdReady(skill2ActionId)) { PlayAction(skill2ActionId, RoleState.Skill); return; }
+            if (currentInput.skill3 && IsCdReady(skill3ActionId)) { PlayAction(skill3ActionId, RoleState.Skill); return; }
         }
 
         bool canMove = currentAction.f_canMove == 1;
 
         if (canMove)
         {
-            // f_canMove = 1 的招式可以边走边打（你表里只有 skill1 是 1）
-            if (Mathf.Abs(currentInput.horizontal) > 0.01f)
-                Move(currentInput.horizontal, currentInput.vertical);
+            float h = currentInput.horizontal;
+            float v = currentInput.vertical;
+            if (Mathf.Abs(h) > 0.01f || Mathf.Abs(v) > 0.01f)
+                Move(h, v);
         }
         else if (State == RoleState.Atk && Mathf.Abs(currentInput.horizontal) > 0.01f)
         {
@@ -198,7 +209,6 @@ public class RoleObject : MonoBehaviour
             SetFacing(currentInput.horizontal);
         }
 
-        // 连招缓存：平A 期间再按平A，等窗口开了接下一段
         if (State == RoleState.Atk && HasNextCombo && currentInput.attack)
             comboQueued = true;
 
@@ -218,50 +228,96 @@ public class RoleObject : MonoBehaviour
 
     private void PlayAction(string actionId, RoleState state)
     {
-        CharacterAction action = FindAction(actionId);
-        if (action == null)
+        string key = ResolveKey(actionId);
+        if (key == null)
         {
             Debug.LogWarning("[RoleObject] 招式表里没有 action=" + actionId + "（角色 " + roleId + "）");
             return;
         }
 
+        CharacterAction action = BattleInfo.actionTable.dataDic[key];
+
         currentAction = action;
         comboQueued = false;
+
+        // CD 从起手开始算（f_cd = 0 的技能/平A 不进 CD）
+        if (action.f_cd > 0f)
+            cdReadyTime[key] = Time.time + action.f_cd;
 
         SetState(state, action.f_duration);
 
         if (roleAnimator != null && !string.IsNullOrEmpty(action.f_anim))
         {
-            // 状态机里有这个 clip 才播，名字写错会在这里报出来
             if (roleAnimator.HasState(0, Animator.StringToHash(action.f_anim)))
                 roleAnimator.Play(action.f_anim, 0, 0f);
             else
-                Debug.LogWarning("[RoleObject] 状态机里没有动画 " + action.f_anim + "（action " + actionId + "）");
+                Debug.LogWarning("[RoleObject] 状态机里没有动画 " + action.f_anim + "（action " + key + "）");
         }
     }
 
-    /// <summary>主键就是 "1.1.1" / "1.2" 这种完整字符串</summary>
-    private CharacterAction FindAction(string actionId)
+    /// <summary>"1.1.2" 直接用；"2" 补成 "1.2"</summary>
+    private string ResolveKey(string actionId)
     {
         if (BattleInfo.actionTable == null || string.IsNullOrEmpty(actionId)) return null;
 
-        CharacterAction action;
-        if (BattleInfo.actionTable.dataDic.TryGetValue(roleId + "." + actionId, out action)) return action;
+        if (BattleInfo.actionTable.dataDic.ContainsKey(actionId)) return actionId;
+
+        string full = roleId + "." + actionId;
+        if (BattleInfo.actionTable.dataDic.ContainsKey(full)) return full;
 
         return null;
+    }
+
+    // ================== CD ==================
+
+    /// <summary>还剩多少秒（0 = 好了）</summary>
+    public float GetCdRemain(string actionId)
+    {
+        string key = ResolveKey(actionId);
+        if (key == null) return 0f;
+
+        float ready;
+        if (!cdReadyTime.TryGetValue(key, out ready)) return 0f;
+
+        return Mathf.Max(0f, ready - Time.time);
+    }
+
+    public bool IsCdReady(string actionId)
+    {
+        return GetCdRemain(actionId) <= 0f;
+    }
+
+    /// <summary>0 = 好了，1 = 刚进 CD，给 UI 画扇形用</summary>
+    public float GetCdRatio(string actionId)
+    {
+        string key = ResolveKey(actionId);
+        if (key == null) return 0f;
+
+        float ready;
+        if (!cdReadyTime.TryGetValue(key, out ready)) return 0f;
+
+        float cd = BattleInfo.actionTable.dataDic[key].f_cd;
+        if (cd <= 0f) return 0f;
+
+        return Mathf.Clamp01((ready - Time.time) / cd);
+    }
+
+    /// <summary>换人 / 重新开局清 CD</summary>
+    public void ClearCd()
+    {
+        cdReadyTime.Clear();
     }
 
     // ================== 受击 ==================
 
     private void UpdateHurt()
     {
-        transform.position += new Vector3(hurtSpeed * Time.deltaTime == hurtDir ? 0f : hurtSpeed * Time.deltaTime, 0f, 0f);
+        transform.position += new Vector3(hurtDir * hurtSpeed * Time.deltaTime, 0f, 0f);
 
         if (stateTime >= stateDuration)
             SetState(RoleState.Idle);
     }
 
-    /// <summary>平推受击：扣血 + 僵直 + 往身后推</summary>
     public void OnHit(CharacterDmg dmg, RoleObject attacker = null)
     {
         if (dmg == null || !IsAlive) return;
@@ -284,23 +340,35 @@ public class RoleObject : MonoBehaviour
         SetState(RoleState.Hurt, Mathf.Max(0.05f, dmg.f_HitTime));
     }
 
-    /// <summary>击飞受击：扣血 + 抛物线，落地进倒地</summary>
     public void OnKnockUp(CharacterDmg dmg, RoleObject attacker = null)
     {
         if (dmg == null || !IsAlive) return;
 
         Hp = Mathf.Max(0, Hp - dmg.f_damage);
 
-        float knockX = float.Parse(dmg.f_KnockedUp.Split(',')[0]);
-        float knockY = float.Parse(dmg.f_KnockedUp.Split(',')[1]);
+        Vector2 knock = ParseKnockUp(dmg.f_KnockedUp);
         float dir = DirectionFrom(attacker);
 
-        velocity = new Vector2(Mathf.Abs(knockX) * dir, knockY);
+        velocity = new Vector2(Mathf.Abs(knock.x) * dir, knock.y);
 
         currentAction = null;
         comboQueued = false;
 
         SetState(RoleState.KnockedUp);
+    }
+
+    /// <summary>"0，10" / "0,10" 都认</summary>
+    private static Vector2 ParseKnockUp(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return Vector2.zero;
+
+        string[] parts = text.Replace('，', ',').Split(',');
+        if (parts.Length < 2) return Vector2.zero;
+
+        float x, y;
+        float.TryParse(parts[0], out x);
+        float.TryParse(parts[1], out y);
+        return new Vector2(x, y);
     }
 
     private float DirectionFrom(RoleObject attacker)
@@ -321,7 +389,7 @@ public class RoleObject : MonoBehaviour
             pos.y = groundY;
             transform.position = pos;
 
-            velocity = Vector2.zero;               // 倒地，x 速度归零
+            velocity = Vector2.zero;
             SetState(RoleState.KnockedDown, knockedDownTime);
         }
         else
@@ -355,7 +423,6 @@ public class RoleObject : MonoBehaviour
         }
     }
 
-    /// <summary>打断当前状态回到站立（替身用）</summary>
     public void ResetToIdle()
     {
         velocity = Vector2.zero;
@@ -364,7 +431,6 @@ public class RoleObject : MonoBehaviour
         SetState(RoleState.Idle);
     }
 
-    /// <summary>无敌：关碰撞盒（+ 半透明），时间到自动恢复</summary>
     public void SetInvincible(float duration)
     {
         invincibleEndTime = Time.time + duration;

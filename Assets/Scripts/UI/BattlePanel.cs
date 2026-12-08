@@ -20,6 +20,11 @@ public class BattlePanel : BasePanel
     public Slider leftHp;
     public Slider rightHp;
 
+    public Slider Skill1Cd;
+    public Slider Skill2Cd;
+    public Slider Skill3Cd;
+    public Slider SubstituteCd;
+
     [Header("有人死了要重新加载时用（拖场景里的 LoadingPanel）")]
     public LoadingPanel loadingPanel;
 
