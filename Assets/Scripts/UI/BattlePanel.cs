@@ -20,10 +20,11 @@ public class BattlePanel : BasePanel
     public Slider leftHp;
     public Slider rightHp;
 
-    public Slider Skill1Cd;
-    public Slider Skill2Cd;
-    public Slider Skill3Cd;
-    public Slider SubstituteCd;
+    public Image Skill1CD_Mask;
+    public Image Skill2CD_Mask;
+    public Image Skill3CD_Mask;
+    public Image SubstituteCD_Mask;
+
 
     [Header("有人死了要重新加载时用（拖场景里的 LoadingPanel）")]
     public LoadingPanel loadingPanel;
@@ -43,18 +44,17 @@ public class BattlePanel : BasePanel
         PlayerObject me = BattleInfo.IsLeftPlayer ? leftPlayer : rightPlayer;
         if (me == null) return;
 
-        SetCd(Skill1Cd, me.GetCdRatio(me.skill1ActionId));
-        SetCd(Skill2Cd, me.GetCdRatio(me.skill2ActionId));
-        SetCd(Skill3Cd, me.GetCdRatio(me.skill3ActionId));
-        SetCd(SubstituteCd, me.SubstituteCdRatio);
+        SetCd(Skill1CD_Mask, me.GetCdRatio(me.skill1ActionId));
+        SetCd(Skill2CD_Mask, me.GetCdRatio(me.skill2ActionId));
+        SetCd(Skill3CD_Mask, me.GetCdRatio(me.skill3ActionId));
+        SetCd(SubstituteCD_Mask, me.SubstituteCdRatio);
     }
 
     /// <summary>Slider 从满到空：1 = 刚放完，0 = 可以再用</summary>
-    private static void SetCd(Slider s, float ratio)
+    private static void SetCd(Image a, float ratio)
     {
-        if (s == null) return;
-        s.maxValue = 1f;
-        s.value = ratio;
+        if (a == null) return;
+        a.fillAmount = ratio;
     }
 
     /// <summary>LoadingPanel 加载完会调这个</summary>
