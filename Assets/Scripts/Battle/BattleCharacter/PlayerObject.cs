@@ -61,9 +61,9 @@ public class PlayerObject : RoleObject
         ResetHp();   
     }
 
-    protected override void Update()
+    public override void Tick()
     {
-        base.Update();
+        base.Tick();
 
         if (currentInput.substitute)
             Substitution();
@@ -95,7 +95,7 @@ public class PlayerObject : RoleObject
         ResetToIdle();
         SetInvincible(substituteInvincible);
 
-        substituteReadyTime = Time.time + substituteCd;   // ← 进 CD
+        substituteReadyTime = SimTime.Time + substituteCd;   // ← 进 CD
 
         Debug.Log("[PlayerObject] 替身：到 " + enemy.name + " 身后，CD " + substituteCd + " 秒");
     }

@@ -37,6 +37,8 @@ public class LoadingPanel : BasePanel
     [Header("战斗 HUD（拖，加载完刷一下）")]
     public BattlePanel battePanel;
 
+    private bool switchMine; 
+
     public override void Init()
     {
         // 场景一进来就是第一次加载
@@ -56,12 +58,11 @@ public class LoadingPanel : BasePanel
         Restart(true);
     }
 
-    public void ShowSwitch()
+     public void ShowSwitch(bool mine)   // ← 参数加进来
     {
+        switchMine = mine;
         gameObject.SetActive(true);
 
-        // 只显示双方上场两个。用中间两个位置（1、2），看着对称；
-        // 想换成别的两个位置，改这里和 Hide 的那些下标就行。
         SetSlot(0, null, true);
         SetSlot(1, MineCurrent, true);
         SetSlot(2, EnemyCurrent, false);
@@ -110,10 +111,21 @@ public class LoadingPanel : BasePanel
             p => SetProgress(Mathf.Lerp(0.5f, 0.95f, p), "加载 " + rightInfo.CharacterName + " 的动画/伤害表…"));
 
         // 贴到两个 player 上（左边永远是 playerIndex 0）
-        leftPlayer.Apply(leftInfo, 0, leftCtrl);
-        rightPlayer.Apply(rightInfo, 1, rightCtrl);
+        if (firstTime)
+        {
+            leftPlayer.Apply(leftInfo, 0, leftCtrl);
+            rightPlayer.Apply(rightInfo, 1, rightCtrl);
+        }
+        else
+        {
+            // 只重装"换人"的那一边：另一边重新 Apply 会把血和 CD 全刷满
+            bool leftChanged = (switchMine && BattleInfo.IsLeftPlayer) || (!switchMine && !BattleInfo.IsLeftPlayer);
 
-         leftPlayer.Enemy = rightPlayer;      
+            if (leftChanged) leftPlayer.Apply(leftInfo, 0, leftCtrl);
+            else rightPlayer.Apply(rightInfo, 1, rightCtrl);
+        }
+
+        leftPlayer.Enemy = rightPlayer;      
         rightPlayer.Enemy = leftPlayer;
 
 
@@ -124,6 +136,8 @@ public class LoadingPanel : BasePanel
 
         SetProgress(1f, "进入战斗");
         yield return new WaitForSecondsRealtime(0.15f);
+
+        if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.StartBattle();
 
         gameObject.SetActive(false);
     }

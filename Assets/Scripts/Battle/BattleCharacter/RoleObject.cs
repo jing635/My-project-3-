@@ -48,7 +48,7 @@ public class RoleObject : MonoBehaviour
     public int Hp { get; private set; }
     public bool IsAlive { get { return Hp > 0; } }
     public float Facing { get; private set; } = 1f;
-    public bool IsInvincible { get { return Time.time < invincibleEndTime; } }
+    public bool IsInvincible { get { return SimTime.Time < invincibleEndTime; } }
 
     // ---- 内部 ----
     protected RoleInput currentInput;
@@ -102,9 +102,10 @@ public class RoleObject : MonoBehaviour
         Hp = maxHp;
     }
 
-    protected virtual void Update()
+    /// <summary>由 FrameSyncMgr 每帧调一次（dt 固定 = SimTime.Delta）</summary>
+    public virtual void Tick()
     {
-        if (invincibleVisual && Time.time >= invincibleEndTime)
+        if (invincibleVisual &&SimTime.Time >= invincibleEndTime)
             SetInvincibleVisual(false);
 
         if (State == RoleState.Dead) return;
@@ -242,7 +243,7 @@ public class RoleObject : MonoBehaviour
 
         // CD 从起手开始算（f_cd = 0 的技能/平A 不进 CD）
         if (action.f_cd > 0f)
-            cdReadyTime[key] = Time.time + action.f_cd;
+            cdReadyTime[key] =SimTime.Time + action.f_cd;
 
         SetState(state, action.f_duration);
 
@@ -279,7 +280,7 @@ public class RoleObject : MonoBehaviour
         float ready;
         if (!cdReadyTime.TryGetValue(key, out ready)) return 0f;
 
-        return Mathf.Max(0f, ready - Time.time);
+        return Mathf.Max(0f, ready -SimTime.Time);
     }
 
     public bool IsCdReady(string actionId)
@@ -299,7 +300,7 @@ public class RoleObject : MonoBehaviour
         float cd = BattleInfo.actionTable.dataDic[key].f_cd;
         if (cd <= 0f) return 0f;
 
-        return Mathf.Clamp01((ready - Time.time) / cd);
+        return Mathf.Clamp01((ready -SimTime.Time) / cd);
     }
 
     /// <summary>换人 / 重新开局清 CD</summary>
@@ -433,7 +434,7 @@ public class RoleObject : MonoBehaviour
 
     public void SetInvincible(float duration)
     {
-        invincibleEndTime = Time.time + duration;
+        invincibleEndTime =SimTime.Time + duration;
         SetInvincibleVisual(true);
     }
 

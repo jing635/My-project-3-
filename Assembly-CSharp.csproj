@@ -127,6 +127,7 @@
     <Compile Include="Assets\XLua\Gen\UnityEngine_MathfWrap.cs" />
     <Compile Include="Assets\Scripts\NetConnection.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_TextAssetWrap.cs" />
+    <Compile Include="Assets\Scripts\Battle\FrameSync\FrameSyncMgr.cs" />
     <Compile Include="Assets\Scripts\UI\ChooseCharacterButton.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_QuaternionWrap.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_RendererWrap.cs" />
@@ -138,6 +139,7 @@
     <Compile Include="Assets\Scripts\CheckDmg.cs" />
     <Compile Include="Assets\Scripts\GameRoot.cs" />
     <Compile Include="Assets\Scripts\UI\LoadingPanel.cs" />
+    <Compile Include="Assets\Scripts\Battle\FrameSync\SimTime.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_Foo2ChildWrap.cs" />
     <Compile Include="Assets\Scripts\UI\SettingPanel.cs" />
     <Compile Include="Assets\XLua\Src\RawObject.cs" />

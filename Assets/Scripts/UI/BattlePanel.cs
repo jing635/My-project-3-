@@ -122,7 +122,7 @@ public class BattlePanel : BasePanel
         if (mine) BattleInfo.SwitchMyCharacter(1);
         else BattleInfo.SwitchEnemyCharacter(1);
 
-        if (loadingPanel != null) loadingPanel.ShowSwitch();
+        if (loadingPanel != null) loadingPanel.ShowSwitch(mine);
         else Debug.LogError("[BattePanel] loadingPanel 没拖");
     }
 
