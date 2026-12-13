@@ -58,6 +58,7 @@ public class PlayerObject : RoleObject
         
         ClearCd();   
         substituteReadyTime = 0f;  
+        ResetHp();   
     }
 
     protected override void Update()

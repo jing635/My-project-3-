@@ -67,6 +67,7 @@ public class GameLobbyPanel : BasePanel
             panel.btnCancel.interactable = false;
 
             GameData.Roomid = res.roomId; 
+            GameData.EnemyName = res.enemyName; 
             NetMgr.Instance.Battle.Connect(res.ip, res.port);
             UIManager.Instance.HidePanel<MatchPanel>();
             UIManager.Instance.ShowPanel<ChooseCharacterPanel>();
