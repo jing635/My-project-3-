@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 帧驱动：按固定 1/30 秒推进 SimTime，并让场上所有角色 Tick 一次。
-/// Stage A：本地驱动；Stage B 会改成"收到服务器帧包才推进"。
+/// 帧驱动（Stage B）：帧号完全由服务器发来的 FrameDataNotify 决定。
+/// 客户端只负责"上报下一帧想怎么按"，不再自己攒时间。
 /// </summary>
 public class FrameSyncMgr : MonoBehaviour
 {
@@ -12,27 +12,13 @@ public class FrameSyncMgr : MonoBehaviour
 
     public readonly List<RoleObject> Roles = new List<RoleObject>();
 
-    private float accumulator;
     private bool running;
+    private int lastSentFrame;
+    private readonly Dictionary<int, FrameDataNotify> received = new Dictionary<int, FrameDataNotify>();
 
-    public int Frame { get { return SimTime.Frame; } }
-    public bool Running { get { return running; } }
+    private void Awake() { instance = this; }
+    private void OnDestroy() { if (instance == this) instance = null; }
 
-    private void Awake()
-    {
-        instance = this;                 // ← 必须是 this，不是 new
-    }
-
-    private void OnDestroy()
-    {
-        if (instance == this) instance = null;
-    }
-
-    /// <summary>
-    /// LoadingPanel 加载完、角色装配好之后调。
-    /// 只有"本场第一次"才重置帧号；换人重新加载时帧号必须连续，
-    /// 否则 CD / 无敌时间这些绝对帧时间会全错。
-    /// </summary>
     public void StartBattle()
     {
         Roles.Clear();
@@ -41,8 +27,9 @@ public class FrameSyncMgr : MonoBehaviour
         if (!running)
         {
             SimTime.Reset();
-            accumulator = 0f;
             running = true;
+            lastSentFrame = 0;
+            lock (received) received.Clear();
             Debug.Log("[FrameSync] 开始，场上角色 " + Roles.Count + " 个");
         }
         else
@@ -56,31 +43,101 @@ public class FrameSyncMgr : MonoBehaviour
         running = false;
     }
 
+    /// <summary>NetMgr 收到帧包后调</summary>
+    public static void OnFrameData(FrameDataNotify msg)
+    {
+        if (instance == null || msg == null) return;
+
+        lock (instance.received)
+        {
+            instance.received[msg.frame] = msg;
+        }
+    }
+
     private void Update()
     {
         if (!running) return;
 
-        // 用真实时间攒够一帧就推进一帧；掉帧时最多补 5 帧，防卡死雪崩
-        accumulator += Mathf.Min(UnityEngine.Time.unscaledDeltaTime, 0.25f);
+        // 1) 采样键鼠（每 Unity 帧一次，按下的事件会攒着）
+        PlayerInputSource.Poll();
 
-        int guard = 0;
-        while (accumulator >= SimTime.Delta && guard++ < 5)
+        // 2) 把"下一帧"的输入发出去（一帧只发一次）
+        int need = SimTime.Frame + 1;
+        if (need > lastSentFrame)
         {
-            accumulator -= SimTime.Delta;
-            Step();
+            lastSentFrame = need;
+            NetMgr.Instance.Battle.Send(new FrameInputReq
+            {
+                frame = need,
+                input = BuildLocalInput()
+            });
+        }
+
+        // 3) 收到就执行；连到几帧就一次放几帧
+        int guard = 0;
+        while (guard++ < 10)
+        {
+            FrameDataNotify msg;
+            lock (received)
+            {
+                if (!received.TryGetValue(SimTime.Frame + 1, out msg)) break;
+                received.Remove(SimTime.Frame + 1);
+            }
+            ApplyFrame(msg);
         }
     }
 
-    private void Step()
+    private static FrameInput BuildLocalInput()
     {
-        SimTime.Frame++;
+        RoleInput i = PlayerInputSource.Take();
+
+        FrameInput f = new FrameInput();
+        f.playerIndex = BattleInfo.PlayerIndex;
+        f.horizontal = i.horizontal > 0.01f ? 1 : (i.horizontal < -0.01f ? -1 : 0);
+        f.vertical = i.vertical > 0.01f ? 1 : (i.vertical < -0.01f ? -1 : 0);
+
+        if (i.attack) f.buttons |= FrameInput.BtnAttack;
+        if (i.skill1) f.buttons |= FrameInput.BtnSkill1;
+        if (i.skill2) f.buttons |= FrameInput.BtnSkill2;
+        if (i.skill3) f.buttons |= FrameInput.BtnSkill3;
+        if (i.substitute) f.buttons |= FrameInput.BtnSubstitute;
+
+        return f;
+    }
+
+    private static RoleInput ToRoleInput(FrameInput f)
+    {
+        RoleInput i = default(RoleInput);
+        i.horizontal = f.horizontal;
+        i.vertical = f.vertical;
+        i.attack = (f.buttons & FrameInput.BtnAttack) != 0;
+        i.skill1 = (f.buttons & FrameInput.BtnSkill1) != 0;
+        i.skill2 = (f.buttons & FrameInput.BtnSkill2) != 0;
+        i.skill3 = (f.buttons & FrameInput.BtnSkill3) != 0;
+        i.substitute = (f.buttons & FrameInput.BtnSubstitute) != 0;
+        return i;
+    }
+
+    private void ApplyFrame(FrameDataNotify msg)
+    {
+        SimTime.Frame = msg.frame;          // 对齐帧号（SimTime.Time 是算出来的，自动跟着走）
 
         for (int i = 0; i < Roles.Count; i++)
         {
-            if (Roles[i] != null) Roles[i].Tick();
-        }
+            PlayerObject p = Roles[i] as PlayerObject;
+            if (p == null) continue;
 
-        // 本帧输入已经消费完，清掉"按下"的边沿，防止一帧出两刀
-        PlayerInputSource.Consume();
+            RoleInput input = default(RoleInput);
+            for (int k = 0; k < msg.inputs.Count; k++)
+            {
+                if (msg.inputs[k].playerIndex == p.playerIndex)
+                {
+                    input = ToRoleInput(msg.inputs[k]);
+                    break;
+                }
+            }
+
+            p.Tick(input);
+        }
     }
 }

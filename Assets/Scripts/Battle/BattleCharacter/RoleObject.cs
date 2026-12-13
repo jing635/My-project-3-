@@ -103,14 +103,14 @@ public class RoleObject : MonoBehaviour
     }
 
     /// <summary>由 FrameSyncMgr 每帧调一次（dt 固定 = SimTime.Delta）</summary>
-    public virtual void Tick()
+    public virtual void Tick(RoleInput input)
     {
         if (invincibleVisual &&SimTime.Time >= invincibleEndTime)
             SetInvincibleVisual(false);
 
         if (State == RoleState.Dead) return;
 
-        currentInput = ReadInput();
+        currentInput = input;  
         stateTime +=SimTime.Delta;
 
         switch (State)
@@ -131,7 +131,7 @@ public class RoleObject : MonoBehaviour
 
             case RoleState.KnockedUp:
             case RoleState.Falling:
-                ApplyGravity(Time.deltaTime);
+                ApplyGravity(SimTime.Delta);
                 break;
 
             case RoleState.KnockedDown:
@@ -141,11 +141,6 @@ public class RoleObject : MonoBehaviour
         }
     }
 
-    protected RoleInput ReadInput()
-    {
-        if (inputSource == null) return default(RoleInput);
-        return inputSource.GetInput(this, Enemy);
-    }
 
     // ================== 自由行动 ==================
 

@@ -61,9 +61,9 @@ public class PlayerObject : RoleObject
         ResetHp();   
     }
 
-    public override void Tick()
+    public override void Tick(RoleInput input)
     {
-        base.Tick();
+        base.Tick(input);
 
         if (currentInput.substitute)
             Substitution();

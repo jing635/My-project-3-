@@ -22,6 +22,8 @@ public static class MsgId
     public const int ChooseCharacterRes = 306;    // 战斗服 → 客户端：选择角色结果
     public const int BattleResultReq = 307;       // 客户端 → 大厅：上报战斗结果
     public const int BattleResultRes = 308;       // 大厅 → 客户端：记录结果
+    public const int FrameInputReq = 311;      // 客户端 → 战斗服：我第 N 帧的输入
+    public const int FrameDataNotify = 312;    // 战斗服 → 客户端：第 N 帧所有人的输入
 
 }
 public static class MatchCode
@@ -524,5 +526,90 @@ public class BattleResultRes : BaseMsg
         ByteReader r = new ByteReader(body);
         code = r.ReadInt();
         message = r.ReadString();
+    }
+}
+
+// ============ 帧同步 ============
+/// <summary>一个玩家在一帧里的输入（只发"按了什么"，不发位置）</summary>
+public class FrameInput
+{
+    public const int BtnAttack     = 1;
+    public const int BtnSkill1     = 2;
+    public const int BtnSkill2     = 4;
+    public const int BtnSkill3     = 8;
+    public const int BtnSubstitute = 16;
+
+    public int playerIndex;   // 0 左，1 右
+    public int horizontal;    // -1 / 0 / 1
+    public int vertical;
+    public int buttons;       // 上面那几个位
+}
+
+public class FrameInputReq : BaseMsg
+{
+    public int frame;
+    public FrameInput input = new FrameInput();
+
+    public override int Id() { return MsgId.FrameInputReq; }
+
+    public override byte[] Write()
+    {
+        ByteWriter w = new ByteWriter();
+        w.WriteInt(frame);
+        w.WriteInt(input.playerIndex);
+        w.WriteInt(input.horizontal);
+        w.WriteInt(input.vertical);
+        w.WriteInt(input.buttons);
+        return w.ToArray();
+    }
+
+    public override void Read(byte[] body)
+    {
+        ByteReader r = new ByteReader(body);
+        frame = r.ReadInt();
+        input.playerIndex = r.ReadInt();
+        input.horizontal = r.ReadInt();
+        input.vertical = r.ReadInt();
+        input.buttons = r.ReadInt();
+    }
+}
+
+public class FrameDataNotify : BaseMsg
+{
+    public int frame;
+    public List<FrameInput> inputs = new List<FrameInput>();
+
+    public override int Id() { return MsgId.FrameDataNotify; }
+
+    public override byte[] Write()
+    {
+        ByteWriter w = new ByteWriter();
+        w.WriteInt(frame);
+        w.WriteInt(inputs.Count);
+        for (int i = 0; i < inputs.Count; i++)
+        {
+            w.WriteInt(inputs[i].playerIndex);
+            w.WriteInt(inputs[i].horizontal);
+            w.WriteInt(inputs[i].vertical);
+            w.WriteInt(inputs[i].buttons);
+        }
+        return w.ToArray();
+    }
+
+    public override void Read(byte[] body)
+    {
+        ByteReader r = new ByteReader(body);
+        frame = r.ReadInt();
+        int count = r.ReadInt();
+        inputs.Clear();
+        for (int i = 0; i < count; i++)
+        {
+            FrameInput f = new FrameInput();
+            f.playerIndex = r.ReadInt();
+            f.horizontal = r.ReadInt();
+            f.vertical = r.ReadInt();
+            f.buttons = r.ReadInt();
+            inputs.Add(f);
+        }
     }
 }

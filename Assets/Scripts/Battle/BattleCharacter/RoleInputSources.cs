@@ -9,30 +9,34 @@ public abstract class RoleInputSource
 public class PlayerInputSource : RoleInputSource
 {   
     private static RoleInput pending;
-    public override RoleInput GetInput(RoleObject self, RoleObject enemy)
+    public static void Poll()
     {
-        RoleInput i = pending;
-        i.horizontal = Input.GetAxisRaw("Horizontal");
-        i.vertical = Input.GetAxisRaw("Vertical");
+        pending.horizontal = Input.GetAxisRaw("Horizontal");
+        pending.vertical = Input.GetAxisRaw("Vertical");
 
-        if (Input.GetKeyDown(KeyCode.J)) i.attack = true;
-        if (Input.GetKeyDown(KeyCode.U)) i.skill1 = true;
-        if (Input.GetKeyDown(KeyCode.I)) i.skill2 = true;
-        if (Input.GetKeyDown(KeyCode.O)) i.skill3 = true;
-        if (Input.GetKeyDown(KeyCode.K)) i.substitute = true;
-
-        pending = i;
-        return i;
+        if (Input.GetKeyDown(KeyCode.J)) pending.attack = true;
+        if (Input.GetKeyDown(KeyCode.U)) pending.skill1 = true;
+        if (Input.GetKeyDown(KeyCode.I)) pending.skill2 = true;
+        if (Input.GetKeyDown(KeyCode.O)) pending.skill3 = true;
+        if (Input.GetKeyDown(KeyCode.K)) pending.substitute = true;
     }
 
-     public static void Consume()
+
+    /// <summary>取走累计的按键（清掉边沿，方向保留）</summary>
+    public static RoleInput Take()
     {
+        RoleInput i = pending;
+
         pending.attack = false;
         pending.skill1 = false;
         pending.skill2 = false;
         pending.skill3 = false;
         pending.substitute = false;
+
+        return i;
     }
+
+    public override RoleInput GetInput(RoleObject self, RoleObject enemy) { return Take(); }
 }
 
 // AI：先做个"会靠近、会乱打"的版本，后面再升级
