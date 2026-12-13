@@ -9,7 +9,6 @@ public class FrameSyncMgr : MonoBehaviour
 {
     private static FrameSyncMgr instance;
     public static FrameSyncMgr Instance => instance;
-    private FrameSyncMgr(){}
 
     public readonly List<RoleObject> Roles = new List<RoleObject>();
 
@@ -17,27 +16,39 @@ public class FrameSyncMgr : MonoBehaviour
     private bool running;
 
     public int Frame { get { return SimTime.Frame; } }
+    public bool Running { get { return running; } }
 
-    public void Awake()
+    private void Awake()
     {
-        instance = new FrameSyncMgr();
+        instance = this;                 // ← 必须是 this，不是 new
     }
+
     private void OnDestroy()
     {
         if (instance == this) instance = null;
     }
 
-    /// <summary>LoadingPanel 加载完、双方角色装配好之后调</summary>
+    /// <summary>
+    /// LoadingPanel 加载完、角色装配好之后调。
+    /// 只有"本场第一次"才重置帧号；换人重新加载时帧号必须连续，
+    /// 否则 CD / 无敌时间这些绝对帧时间会全错。
+    /// </summary>
     public void StartBattle()
     {
         Roles.Clear();
         Roles.AddRange(FindObjectsOfType<RoleObject>(true));
 
-        SimTime.Reset();
-        accumulator = 0f;
-        running = true;
-
-        Debug.Log("[FrameSync] 开始，场上角色 " + Roles.Count + " 个");
+        if (!running)
+        {
+            SimTime.Reset();
+            accumulator = 0f;
+            running = true;
+            Debug.Log("[FrameSync] 开始，场上角色 " + Roles.Count + " 个");
+        }
+        else
+        {
+            Debug.Log("[FrameSync] 换人重载，帧号继续 " + SimTime.Frame);
+        }
     }
 
     public void StopBattle()
@@ -49,7 +60,7 @@ public class FrameSyncMgr : MonoBehaviour
     {
         if (!running) return;
 
-        // 用真实时间攒够一帧就推进一帧；掉帧时最多补 5 帧，防止卡死雪崩
+        // 用真实时间攒够一帧就推进一帧；掉帧时最多补 5 帧，防卡死雪崩
         accumulator += Mathf.Min(UnityEngine.Time.unscaledDeltaTime, 0.25f);
 
         int guard = 0;
@@ -68,5 +79,8 @@ public class FrameSyncMgr : MonoBehaviour
         {
             if (Roles[i] != null) Roles[i].Tick();
         }
+
+        // 本帧输入已经消费完，清掉"按下"的边沿，防止一帧出两刀
+        PlayerInputSource.Consume();
     }
 }
