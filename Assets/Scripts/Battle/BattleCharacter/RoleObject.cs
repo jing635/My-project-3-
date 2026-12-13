@@ -111,7 +111,7 @@ public class RoleObject : MonoBehaviour
         if (State == RoleState.Dead) return;
 
         currentInput = ReadInput();
-        stateTime += Time.deltaTime;
+        stateTime +=SimTime.Delta;
 
         switch (State)
         {
@@ -174,8 +174,8 @@ public class RoleObject : MonoBehaviour
 
     private void Move(float horizontal, float vertical)
     {
-        transform.position += new Vector3(horizontal * moveSpeed * Time.deltaTime,
-                                          vertical * moveSpeed * Time.deltaTime, 0f);
+        transform.position += new Vector3(horizontal * moveSpeed *SimTime.Delta,
+                                          vertical * moveSpeed *SimTime.Delta, 0f);
 
         // 只按上下的时候别把朝向翻来翻去
         if (Mathf.Abs(horizontal) > 0.01f) SetFacing(horizontal);
@@ -313,7 +313,7 @@ public class RoleObject : MonoBehaviour
 
     private void UpdateHurt()
     {
-        transform.position += new Vector3(hurtDir * hurtSpeed * Time.deltaTime, 0f, 0f);
+        transform.position += new Vector3(hurtDir * hurtSpeed *SimTime.Delta, 0f, 0f);
 
         if (stateTime >= stateDuration)
             SetState(RoleState.Idle);

@@ -20,7 +20,7 @@ public class PlayerObject : RoleObject
     private float substituteReadyTime; 
     public float SubstituteCdRemain
     {
-        get { return Mathf.Max(0f, substituteReadyTime - Time.time); }
+        get { return Mathf.Max(0f, substituteReadyTime - SimTime.Time); }
     }
     public float SubstituteCdRatio
     {
@@ -29,7 +29,7 @@ public class PlayerObject : RoleObject
 
     public bool IsSubstituteReady
     {
-        get { return Time.time >= substituteReadyTime; }
+        get { return SimTime.Time >= substituteReadyTime; }
     }
 
     protected override void Awake()
