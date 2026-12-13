@@ -20,6 +20,8 @@ public static class MsgId
     public const int EnemyLeftNotify = 304;       // 战斗服 → 客户端：对手跑了
     public const int ChooseCharacterReq = 305;    // 客户端 → 战斗服：选择角色
     public const int ChooseCharacterRes = 306;    // 战斗服 → 客户端：选择角色结果
+    public const int BattleResultReq = 307;       // 客户端 → 大厅：上报战斗结果
+    public const int BattleResultRes = 308;       // 大厅 → 客户端：记录结果
 
 }
 public static class MatchCode
@@ -81,6 +83,7 @@ public class LoginRes : BaseMsg
     public float music;
     public float sound;
     public List<User_CharacterData> user_CharacterData = new List<User_CharacterData>();
+    public List<BattleRecord> records = new List<BattleRecord>();
 
     public override int Id() { return MsgId.LoginRes; }
 
@@ -95,6 +98,7 @@ public class LoginRes : BaseMsg
         w.WriteFloat(music);
         w.WriteFloat(sound);
         w.WriteUser_Characters(user_CharacterData);
+        w.WriteBattleRecords(records);
         return w.ToArray();
     }
 
@@ -109,6 +113,7 @@ public class LoginRes : BaseMsg
         music = r.ReadFloat();
         sound = r.ReadFloat();
         user_CharacterData = r.ReadUser_Characters();
+        records = r.Remaining >= 4 ? r.ReadBattleRecords() : new List<BattleRecord>();
     }
 }
 
@@ -427,7 +432,6 @@ public class JoinBattleRes : BaseMsg
     }
 }
 
-
 public class EnemyLeftNotify : BaseMsg
 {
     public string reason = "";
@@ -444,5 +448,81 @@ public class EnemyLeftNotify : BaseMsg
     public override void Read(byte[] body)
     {
         reason = new ByteReader(body).ReadString();
+    }
+}
+
+// ============ 战绩 ============
+/// <summary>一条战绩，登录时随 LoginRes 下发，战绩面板直接摆</summary>
+public class BattleRecord
+{
+    public string time = "";              // "2026-12-12 21:30"
+    public string myCharacters = "";      // "shouju1,shouju2"
+    public string enemyName = "";
+    public string enemyCharacters = "";
+    public int win;                       // 1 赢 0 输
+}
+
+// ============ 战斗结果 ============
+public class BattleResultReq : BaseMsg
+{
+    public string battleId = "";          // roomId_seed，服务器用它去重
+    public string myName = "";
+    public string myCharacter1 = "";
+    public string myCharacter2 = "";
+    public string enemyName = "";
+    public string enemyCharacter1 = "";
+    public string enemyCharacter2 = "";
+    public int win;                       // 1 赢 0 输
+
+    public override int Id() { return MsgId.BattleResultReq; }
+
+    public override byte[] Write()
+    {
+        ByteWriter w = new ByteWriter();
+        w.WriteString(battleId);
+        w.WriteString(myName);
+        w.WriteString(myCharacter1);
+        w.WriteString(myCharacter2);
+        w.WriteString(enemyName);
+        w.WriteString(enemyCharacter1);
+        w.WriteString(enemyCharacter2);
+        w.WriteInt(win);
+        return w.ToArray();
+    }
+
+    public override void Read(byte[] body)
+    {
+        ByteReader r = new ByteReader(body);
+        battleId = r.ReadString();
+        myName = r.ReadString();
+        myCharacter1 = r.ReadString();
+        myCharacter2 = r.ReadString();
+        enemyName = r.ReadString();
+        enemyCharacter1 = r.ReadString();
+        enemyCharacter2 = r.ReadString();
+        win = r.ReadInt();
+    }
+}
+
+public class BattleResultRes : BaseMsg
+{
+    public int code;
+    public string message = "";
+
+    public override int Id() { return MsgId.BattleResultRes; }
+
+    public override byte[] Write()
+    {
+        ByteWriter w = new ByteWriter();
+        w.WriteInt(code);
+        w.WriteString(message);
+        return w.ToArray();
+    }
+
+    public override void Read(byte[] body)
+    {
+        ByteReader r = new ByteReader(body);
+        code = r.ReadInt();
+        message = r.ReadString();
     }
 }

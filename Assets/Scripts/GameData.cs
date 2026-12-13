@@ -8,6 +8,8 @@ public static class GameData
     public static int UserId;
     public static int Roomid;
     public static string UserName = "";
+     public static string EnemyName = "";                                   
+    public static List<BattleRecord> BattleRecords = new List<BattleRecord>();  
     public static bool IsPlayMusic = true;
     public static bool IsPlaySound = true;
     public static float Music = 0.7f;
@@ -50,6 +52,8 @@ public static class GameData
         UserName = "";
         user_CharacterDatas.Clear();
         SelectedCharacterId = 0;
+        EnemyName = "";
+        BattleRecords.Clear();
     }
 
 

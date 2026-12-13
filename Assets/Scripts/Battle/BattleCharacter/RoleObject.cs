@@ -464,4 +464,11 @@ public class RoleObject : MonoBehaviour
             roleRoot.localScale = s;
         }
     }
+
+    /// <summary>换人 / 重新上场：回满血、回到 Idle（Hp 只有 Awake 会赋值，换人必须手动重置）</summary>
+    public void ResetHp()
+    {
+        Hp = maxHp;
+        ResetToIdle();
+    }
 }

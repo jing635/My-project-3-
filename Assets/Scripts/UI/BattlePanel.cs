@@ -29,6 +29,14 @@ public class BattlePanel : BasePanel
     [Header("有人死了要重新加载时用（拖场景里的 LoadingPanel）")]
     public LoadingPanel loadingPanel;
 
+     // ---- 结束判定 ----
+    private bool leftDeadHandled;
+    private bool rightDeadHandled;
+    private int myLoss;                    // 我方已经倒下几个
+    private int enemyLoss;                 // 对面已经倒下几个
+    private bool battleOver;
+
+
     public override void Init()
     {
         Refresh();
@@ -48,9 +56,50 @@ public class BattlePanel : BasePanel
         SetCd(Skill2CD_Mask, me.GetCdRatio(me.skill2ActionId));
         SetCd(Skill3CD_Mask, me.GetCdRatio(me.skill3ActionId));
         SetCd(SubstituteCD_Mask, me.SubstituteCdRatio);
+
+        // 死亡判定：谁血掉到 0，每人只处理一次
+        if (battleOver) return;
+
+        if (leftPlayer != null && leftPlayer.Hp <= 0 && !leftDeadHandled)
+        {
+            leftDeadHandled = true;
+            HandleDead(leftPlayer);
+        }
+
+        if (rightPlayer != null && rightPlayer.Hp <= 0 && !rightDeadHandled)
+        {
+            rightDeadHandled = true;
+            HandleDead(rightPlayer);
+        }
     }
 
-    /// <summary>Slider 从满到空：1 = 刚放完，0 = 可以再用</summary>
+     private void HandleDead(PlayerObject p)
+    {
+        if (battleOver) return;
+
+        bool mine = p.isLocal;
+        if (mine) myLoss++; else enemyLoss++;
+
+        Debug.Log("[BattlePanel] " + (mine ? "我方" : "对面") + "倒下一个，比分 " + myLoss + " : " + enemyLoss);
+
+        if (myLoss >= 2 || enemyLoss >= 2)
+        {
+            battleOver = true;
+            StopInput();
+            BattleDataMgr.EndBattle(myLoss < 2);      // 我只死了 0/1 个 = 我赢
+            return;
+        }
+
+        OnCharacterDead(mine);
+    }
+
+    private void StopInput()
+    {
+        if (leftPlayer != null) leftPlayer.inputSource = null;
+        if (rightPlayer != null) rightPlayer.inputSource = null;
+    }
+
+    /// <summary>1 = 刚放完，0 = 可以再用</summary>
     private static void SetCd(Image a, float ratio)
     {
         if (a == null) return;

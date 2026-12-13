@@ -17,6 +17,7 @@ public class PlayerInputSource : RoleInputSource
         i.skill1     = Input.GetKeyDown(KeyCode.U);
         i.skill2     = Input.GetKeyDown(KeyCode.I);
         i.skill3     = Input.GetKeyDown(KeyCode.O);
+        i.substitute = Input.GetKeyDown(KeyCode.K);
         return i;
     }
 }

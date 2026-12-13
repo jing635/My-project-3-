@@ -40,7 +40,19 @@ public class ByteWriter
         WriteInt(data.CharacterShards);
     }
 
-
+    public void WriteBattleRecords(List<BattleRecord> records)
+    {
+        if (records == null) records = new List<BattleRecord>();
+        WriteInt(records.Count);
+        for (int i = 0; i < records.Count; i++)
+        {
+            WriteString(records[i].time);
+            WriteString(records[i].myCharacters);
+            WriteString(records[i].enemyName);
+            WriteString(records[i].enemyCharacters);
+            WriteInt(records[i].win);
+        }
+    }
 
     public byte[] ToArray()
     {
@@ -101,5 +113,25 @@ public class ByteReader
         data.CharacterLevel = ReadInt();
         data.CharacterShards = ReadInt();
         return data;
+    }
+
+        /// <summary>还剩几个字节（老服务端少发字段时用来兜底）</summary>
+    public int Remaining { get { return data.Length - pos; } }
+
+    public List<BattleRecord> ReadBattleRecords()
+    {
+        int count = ReadInt();
+        List<BattleRecord> list = new List<BattleRecord>();
+        for (int i = 0; i < count; i++)
+        {
+            BattleRecord d = new BattleRecord();
+            d.time = ReadString();
+            d.myCharacters = ReadString();
+            d.enemyName = ReadString();
+            d.enemyCharacters = ReadString();
+            d.win = ReadInt();
+            list.Add(d);
+        }
+        return list;
     }
 }
