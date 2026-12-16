@@ -44,6 +44,7 @@ public class LoginPanel : BasePanel
         {
             GameData.UserId = res.userId;
             GameData.UserName = UserName.text.Trim();
+            if (res.records != null) GameData.BattleRecords = res.records;
 
             GameData.ApplySetting(res.isPlayMusic, res.isPlaySound, res.music, res.sound, res.user_CharacterData);
             ApplyAudio();

@@ -13,6 +13,7 @@ public class GameLobbyPanel : BasePanel
     public Button btnDuelArenaReal;
     public Button btnDuelArenaAi;
     public Coroutine TickCorotine;
+    public Button btnBattleRecord;
     
 
     public override void Init()
@@ -33,6 +34,11 @@ public class GameLobbyPanel : BasePanel
             AudioManager.Instance.PlayMusic("click");
             UIManager.Instance.HidePanel<GameLobbyPanel>();
             //UIManager.Instance.ShowPanel<ChooseCharacterPanel>();
+        });
+        btnBattleRecord.onClick.AddListener(()=>
+        {
+            AudioManager.Instance.PlayMusic("click");
+            UIManager.Instance.ShowPanel<BattleRecordPanel>();
         });
     }
 
