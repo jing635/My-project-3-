@@ -510,6 +510,7 @@ public class BattleResultRes : BaseMsg
 {
     public int code;
     public string message = "";
+     public List<BattleRecord> records = new List<BattleRecord>();
 
     public override int Id() { return MsgId.BattleResultRes; }
 
@@ -518,6 +519,7 @@ public class BattleResultRes : BaseMsg
         ByteWriter w = new ByteWriter();
         w.WriteInt(code);
         w.WriteString(message);
+        w.WriteBattleRecords(records);
         return w.ToArray();
     }
 
@@ -526,6 +528,7 @@ public class BattleResultRes : BaseMsg
         ByteReader r = new ByteReader(body);
         code = r.ReadInt();
         message = r.ReadString();
+        records = r.Remaining >= 4 ? r.ReadBattleRecords() : new List<BattleRecord>();
     }
 }
 

@@ -24,7 +24,14 @@ public class NetMgr : MonoBehaviour
 
         // 302 顺手处理一下，免得出“未知消息号”的警告
         Battle.On<JoinBattleRes>(res => Debug.Log("[战斗服] " + res.message + "（code=" + res.code + "）"));
-        Lobby.On<BattleResultRes>(res => Debug.Log("[战绩] " + res.message + "（code=" + res.code + "）"));
+        Lobby.On<BattleResultRes>(res =>
+        {
+            Debug.Log("[战绩] " + res.message + "（code=" + res.code + "），共 " + res.records.Count + " 条");
+
+            // 服务器是权威数据，直接替换
+            if (res.records != null && res.records.Count > 0)
+                GameData.BattleRecords = res.records;
+        });
         Battle.On<FrameDataNotify>(FrameSyncMgr.OnFrameData);
     }
 
