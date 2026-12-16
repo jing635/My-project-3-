@@ -1616,10 +1616,10 @@ MonoBehaviour:
   rightName: {fileID: 1345726588}
   leftHp: {fileID: 340656920}
   rightHp: {fileID: 43361266}
-  Skill1Cd: {fileID: 0}
-  Skill2Cd: {fileID: 0}
-  Skill3Cd: {fileID: 0}
-  SubstituteCd: {fileID: 0}
+  Skill1CD_Mask: {fileID: 1075368297}
+  Skill2CD_Mask: {fileID: 1776293389}
+  Skill3CD_Mask: {fileID: 2121887164}
+  SubstituteCD_Mask: {fileID: 1932906894}
   loadingPanel: {fileID: 1447206478}
 --- !u!1 &651333572
 GameObject:
@@ -4155,6 +4155,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1723325127}
   - component: {fileID: 1723325126}
+  - component: {fileID: 1723325128}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -4189,6 +4190,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1723325128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1723325125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5406357ef1111a4489ecb202911c607c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnTemplates:
+  - {fileID: 0}
 --- !u!1 &1776293387
 GameObject:
   m_ObjectHideFlags: 0

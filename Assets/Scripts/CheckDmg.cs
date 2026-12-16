@@ -10,24 +10,21 @@ public class CheckDmg : MonoBehaviour
         if (role == null) role = GetComponentInParent<RoleObject>();
     }
 
-    public void Check(float dmgId)
+    public void Check(string dmgId)
     {
         if (role == null) { Debug.LogError("[CheckDmg] 没有 RoleObject"); return; }
         if (BattleInfo.dmgTable == null) { Debug.LogWarning("[CheckDmg] 伤害表没加载"); return; }
 
-        string dmgName = role.roleId + "." +
-            dmgId.ToString(System.Globalization.CultureInfo.InvariantCulture);
-
         CharacterDmg characterDmg;
-        if (!BattleInfo.dmgTable.dataDic.TryGetValue(dmgName, out characterDmg) || characterDmg == null)
+        if (!BattleInfo.dmgTable.dataDic.TryGetValue(dmgId, out characterDmg) || characterDmg == null)
         {
-            Debug.LogWarning("[CheckDmg] 伤害表里没有 " + dmgName);
+            Debug.LogWarning("[CheckDmg] 伤害表里没有 " + dmgId);
             return;
         }
 
         if (string.IsNullOrEmpty(characterDmg.f_Check_Range))
         {
-            Debug.LogWarning("[CheckDmg] " + dmgName + " 没有范围数据");
+            Debug.LogWarning("[CheckDmg] " + dmgId + " 没有范围数据");
             return;
         }
 

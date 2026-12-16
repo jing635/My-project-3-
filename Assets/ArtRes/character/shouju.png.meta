@@ -891,6 +891,48 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: shouju_36
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 112
+        width: 37
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e850a8aa9d7e8f4f82928fc6dca51f7
+      internalID: -1324087691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shouju_37
+      rect:
+        serializedVersion: 2
+        x: 617
+        y: 110
+        width: 32
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37cf170d1e437f349ab3394d65243337
+      internalID: -1860212867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -932,6 +974,8 @@ TextureImporter:
       shouju_33: 2017703319
       shouju_34: 1764676294
       shouju_35: 9136789
+      shouju_36: -1324087691
+      shouju_37: -1860212867
       shouju_4: -39723767
       shouju_5: -1556271846
       shouju_6: 1128911202

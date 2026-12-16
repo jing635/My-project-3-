@@ -219,15 +219,16 @@ public class RoleObject : MonoBehaviour
             }
         }
 
-        if (stateTime >= currentAction.f_duration)
-            SetState(RoleState.Idle);
-
          // ===== 召唤物 =====
         if (!spawnDone && !string.IsNullOrEmpty(currentAction.f_spawn) && stateTime >= currentAction.f_spawnDelay)
         {
             spawnDone = true;
             SpawnMgr.Spawn(currentAction, this);
         }
+        
+        if (stateTime >= currentAction.f_duration)
+            SetState(RoleState.Idle);
+
     }
 
     private void PlayAction(string actionId, RoleState state)

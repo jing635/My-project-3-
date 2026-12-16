@@ -11,7 +11,7 @@ public class SpawnObject : MonoBehaviour
     [Header("判定")]
     public string dmgName = "";                   // 伤害表主键，比如 1.2.1
     public Vector2 hitBox = new Vector2(1.6f, 1.8f);
-    public float hitInterval = 0.1f;              // 每 0.1 秒查一次，可以连续打多下
+    public float hitInterval = 0.5f;              // 每 0.1 秒查一次，可以连续打多下
 
     [Header("会打到谁")]
     public bool hittable = true;
@@ -59,10 +59,11 @@ public class SpawnObject : MonoBehaviour
         return true;
     }
 
+     /// <summary>和 CheckDmg 一样的碰撞盒判定</summary>
     private void CheckHit()
     {
         if (!hittable || string.IsNullOrEmpty(dmgName)) return;
-        if (BattleInfo.dmgTable == null) return;
+        if (BattleInfo.dmgTable == null) { Debug.LogWarning("[SpawnObject] 伤害表没加载"); return; }
 
         CharacterDmg dmg;
         if (!BattleInfo.dmgTable.dataDic.TryGetValue(dmgName, out dmg) || dmg == null)
@@ -71,23 +72,59 @@ public class SpawnObject : MonoBehaviour
             return;
         }
 
-        var roles = FrameSyncMgr.Instance.Roles;
-        float halfW = hitBox.x * 0.5f;
-        float halfH = hitBox.y * 0.5f;
+        // 盒子优先用伤害表里的 f_Check_Range，没填就用 Inspector 的 hitBox
+        float offsetX = 0f, offsetY = 0f;
+        Vector2 size = hitBox;
 
-        for (int i = 0; i < roles.Count; i++)
+        if (!string.IsNullOrEmpty(dmg.f_Check_Range))
         {
-            RoleObject t = roles[i];
-            if (t == null || t == caster) continue;
-            if (!t.IsAlive || t.IsInvincible) continue;
+            string[] strs = dmg.f_Check_Range.Replace('，', ',').Split(',');
+            if (strs.Length >= 4)
+            {
+                float ox, oy, w, h;
+                if (float.TryParse(strs[0], out ox)
+                    && float.TryParse(strs[1], out oy)
+                    && float.TryParse(strs[2], out w)
+                    && float.TryParse(strs[3], out h)
+                    && w > 0f && h > 0f)
+                {
+                    offsetX = ox;
+                    offsetY = oy;
+                    size = new Vector2(w, h);
+                }
+            }
+        }
 
-            float dx = Mathf.Abs(t.transform.position.x - transform.position.x);
-            float dy = Mathf.Abs(t.transform.position.y - transform.position.y);
-            if (dx > halfW + t.bodyRadius) continue;
-            if (dy > halfH + t.bodyRadius) continue;
+        Vector2 center = new Vector2(offsetX, offsetY) + (Vector2)transform.position;
 
-            if (dmg.f_HitTime != 0f) t.OnHit(dmg, caster);
-            else t.OnKnockUp(dmg, caster);
+        // 我们靠 transform 移动，查之前先把 Transform 同步给 2D 物理，
+        // 否则命中的是"上一次物理步"的位置。龙卷风 6 米/秒，差一帧就是 0.2 米。
+        Physics2D.SyncTransforms();
+
+        Collider2D[] colliders = Physics2D.OverlapBoxAll(center, size, 0f);
+
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            RoleObject target = colliders[i].GetComponentInParent<RoleObject>();
+            if (target == null || target == caster) continue;
+
+            // 死了、无敌（替身）都不吃伤害
+            if (!target.IsAlive || target.IsInvincible) continue;
+
+            // 高度差太大不算命中
+            if (Mathf.Abs(target.transform.position.y - transform.position.y) > dmg.f_distance) continue;
+
+            if (dmg.f_HitTime != 0f)
+            {
+                if (target.State == RoleState.KnockedUp)
+                    target.OnKnockUp(dmg, caster);
+                else
+                    target.OnHit(dmg, caster);
+            }
+            else
+            {
+                target.OnKnockUp(dmg, caster);
+            }
         }
     }
 }

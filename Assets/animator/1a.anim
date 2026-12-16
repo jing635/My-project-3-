@@ -74,8 +74,8 @@ AnimationClip:
   m_HasMotionFloatCurves: 0
   m_Events:
   - time: 0
-    functionName: 
-    data: 
+    functionName: Check
+    data: 1.1.1
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
