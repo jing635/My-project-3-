@@ -51,8 +51,9 @@ public static class DmgTextTool
             Object.Destroy(item.gameObject);
             return;
         }
-
+        if(root != null)
         item.transform.SetParent(root, false);
+
         pool.Push(item);
     }
 
@@ -75,7 +76,7 @@ public static class DmgTextTool
             prefab = Resources.Load<DmgTextItem>(PrefabPath);
             if (prefab == null)
             {
-                Debug.LogError("[DamageTextTool] 找不到预制体：Assets/Resources/" + PrefabPath + ".prefab");
+                Debug.LogError("[DmgTextTool] 找不到预制体：Assets/Resources/" + PrefabPath + ".prefab");
                 return false;
             }
         }
@@ -96,7 +97,7 @@ public static class DmgTextTool
 
         canvasRect = canvas.GetComponent<RectTransform>();
 
-        GameObject go = new GameObject("DamageTextRoot", typeof(RectTransform));
+        GameObject go = new GameObject("DmgTextRoot", typeof(RectTransform));
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.SetParent(canvasRect, false);
         rt.anchorMin = Vector2.zero;
