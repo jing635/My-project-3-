@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 /// <summary>
@@ -5,9 +6,6 @@ using UnityEngine;
 /// </summary>
 public class SpawnObject : MonoBehaviour
 {
-    [Header("表现")]
-    public Animator animator;
-
     [Header("判定")]
     public string dmgName = "";                   // 伤害表主键，比如 1.2.1
     public Vector2 hitBox = new Vector2(1.6f, 1.8f);
@@ -22,7 +20,12 @@ public class SpawnObject : MonoBehaviour
     private float dir = 1f;
     private float age;
     private float hitTimer;
+    private Animator animator;
 
+    private void Awake()
+    {
+        animator = GetComponent<Animator>();
+    }
     public void Launch(RoleObject from, float spd, float lifetime)
     {
         caster = from;

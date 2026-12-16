@@ -106,6 +106,7 @@
     <Compile Include="Assets\XLua\Src\LuaDLL.cs" />
     <Compile Include="Assets\XLua\Src\LuaException.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_TimeWrap.cs" />
+    <Compile Include="Assets\Scripts\UI\BattleHistory.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_BaseTestWrap.cs" />
     <Compile Include="Assets\XLua\Tutorial\LoadLuaScript\Loader\CustomLoader.cs" />
     <Compile Include="Assets\XLua\Examples\14_HotfixAsyncAwait\HotfixAsyncAwaitTest.cs" />
