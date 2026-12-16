@@ -225,7 +225,7 @@ public class RoleObject : MonoBehaviour
             spawnDone = true;
             SpawnMgr.Spawn(currentAction, this);
         }
-        
+
         if (stateTime >= currentAction.f_duration)
             SetState(RoleState.Idle);
 
@@ -330,6 +330,8 @@ public class RoleObject : MonoBehaviour
 
         Hp = Mathf.Max(0, Hp - dmg.f_damage);
 
+        DmgTextTool.Show(dmg.f_damage, transform.position + Vector3.up * 1.6f);
+
         if (Hp <= 0)
         {
             SetState(RoleState.Dead);
@@ -351,6 +353,8 @@ public class RoleObject : MonoBehaviour
         if (dmg == null || !IsAlive) return;
 
         Hp = Mathf.Max(0, Hp - dmg.f_damage);
+
+        DmgTextTool.Show(dmg.f_damage, transform.position + Vector3.up * 1.6f);
 
         Vector2 knock = ParseKnockUp(dmg.f_KnockedUp);
         float dir = DirectionFrom(attacker);

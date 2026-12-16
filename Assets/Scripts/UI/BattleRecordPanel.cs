@@ -14,7 +14,7 @@ public class BattleRecordPanel : BasePanel
     [Header("按钮")]
     public Button btnClose;
 
-    private const string ItemPath = "UI/BattleHistory";
+    private const string ItemPath = "UI/BattleRecord";
 
     private BattleHistory itemPrefab;
     private readonly List<BattleHistory> items = new List<BattleHistory>();

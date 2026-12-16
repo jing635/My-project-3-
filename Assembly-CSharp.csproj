@@ -115,6 +115,7 @@
     <Compile Include="Assets\Scripts\Protocol\Frame.cs" />
     <Compile Include="Assets\Scripts\ExcelData\ContainerClass\CharacterActionContainer.cs" />
     <Compile Include="Assets\Scripts\Mgr\LuaMgr.cs" />
+    <Compile Include="Assets\Scripts\DmgText\DmgTextTool.cs" />
     <Compile Include="Assets\Scripts\Battle\BattleCharacter\RoleInput.cs" />
     <Compile Include="Assets\XLua\Examples\11_RawObject\RawObjectTest.cs" />
     <Compile Include="Assets\XLua\Src\SignatureLoader.cs" />
@@ -157,6 +158,7 @@
     <Compile Include="Assets\XLua\Gen\UnityEngine_LightWrap.cs" />
     <Compile Include="Assets\Scripts\PageTool.cs" />
     <Compile Include="Assets\XLua\Examples\01_Helloworld\Helloworld.cs" />
+    <Compile Include="Assets\Scripts\DmgText\DmgTextItem.cs" />
     <Compile Include="Assets\XLua\Src\LuaFunction.cs" />
     <Compile Include="Assets\XLua\Gen\Tutorial_BaseClassWrap.cs" />
     <Compile Include="Assets\XLua\Src\LuaTable.cs" />
