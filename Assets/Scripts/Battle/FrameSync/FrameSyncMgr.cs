@@ -16,6 +16,21 @@ public class FrameSyncMgr : MonoBehaviour
     private int lastSentFrame;
     private readonly Dictionary<int, FrameDataNotify> received = new Dictionary<int, FrameDataNotify>();
 
+    [Header("召唤物模板（场景里放 inactive 的，按名字取）")]
+    public List<SpawnObject> spawnTemplates = new List<SpawnObject>();
+
+    public readonly List<SpawnObject> Spawns = new List<SpawnObject>();
+
+     public SpawnObject GetSpawnTemplate(string name)
+    {
+        for (int i = 0; i < spawnTemplates.Count; i++)
+            if (spawnTemplates[i] != null && spawnTemplates[i].name == name) return spawnTemplates[i];
+        return null;
+    }
+
+    public void Register(SpawnObject obj) { if (obj != null && !Spawns.Contains(obj)) Spawns.Add(obj); }
+
+
     private void Awake() { instance = this; }
     private void OnDestroy() { if (instance == this) instance = null; }
 
@@ -138,6 +153,19 @@ public class FrameSyncMgr : MonoBehaviour
             }
 
             p.Tick(input);
+        }
+
+        // 召唤物也要逐帧推进，顺序固定：先角色后召唤物，两边一致
+        for (int i = Spawns.Count - 1; i >= 0; i--)
+        {
+            SpawnObject s = Spawns[i];
+            if (s == null) { Spawns.RemoveAt(i); continue; }
+
+            if (!s.Tick())
+            {
+                Spawns.RemoveAt(i);
+                Destroy(s.gameObject);
+            }
         }
     }
 }

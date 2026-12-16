@@ -66,6 +66,7 @@ public class RoleObject : MonoBehaviour
 
     private CharacterAction currentAction;
     private bool comboQueued;
+    private bool spawnDone;          // 本段动作的召唤物是否已经放过
 
     private float invincibleEndTime;
     private bool invincibleVisual;
@@ -220,6 +221,13 @@ public class RoleObject : MonoBehaviour
 
         if (stateTime >= currentAction.f_duration)
             SetState(RoleState.Idle);
+
+         // ===== 召唤物 =====
+        if (!spawnDone && !string.IsNullOrEmpty(currentAction.f_spawn) && stateTime >= currentAction.f_spawnDelay)
+        {
+            spawnDone = true;
+            SpawnMgr.Spawn(currentAction, this);
+        }
     }
 
     private void PlayAction(string actionId, RoleState state)
@@ -235,6 +243,7 @@ public class RoleObject : MonoBehaviour
 
         currentAction = action;
         comboQueued = false;
+        spawnDone = false; 
 
         // CD 从起手开始算（f_cd = 0 的技能/平A 不进 CD）
         if (action.f_cd > 0f)
