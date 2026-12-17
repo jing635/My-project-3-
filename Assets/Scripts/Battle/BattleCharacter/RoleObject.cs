@@ -43,12 +43,31 @@ public class RoleObject : MonoBehaviour
 
     public RoleInputSource inputSource;
 
+    [Header("查克拉豆")]
+    [Tooltip("是否在左半边（playerIndex 0）。由 PlayerObject.Apply 填")]
+    public bool isLeftSide = true;
+
+/// <summary>每次起手 +1，用来判断"这次施法已经给过豆没有"</summary>
+    public int castId { get; private set; }
+
+    private int beanGivenCast = -1;      // 哪个 castId 已经发过豆
+
+    public int chakraBeans
+    {
+        get { return BattleInfo.GetChakra(isLeftSide); }
+        set { BattleInfo.SetChakra(isLeftSide, value); }
+    }
+
+    public bool IsFullChakra { get { return chakraBeans >= BattleInfo.MaxChakra; } }
+
     // ---- 对外只读 ----
     public RoleState State { get; private set; } = RoleState.Idle;
     public int Hp { get; private set; }
     public bool IsAlive { get { return Hp > 0; } }
     public float Facing { get; private set; } = 1f;
     public bool IsInvincible { get { return SimTime.Time < invincibleEndTime; } }
+    /// <summary>当前在放的技能：0 = 不是技能，1/2/3 = 技能1/2/3</summary>
+    public int CurrentSkillSlot { get; private set; }
 
     // ---- 内部 ----
     protected RoleInput currentInput;
@@ -154,7 +173,7 @@ public class RoleObject : MonoBehaviour
         // 技能要 CD 好了才能放
         if (currentInput.skill1 && IsCdReady(skill1ActionId)) { PlayAction(skill1ActionId, RoleState.Skill); return; }
         if (currentInput.skill2 && IsCdReady(skill2ActionId)) { PlayAction(skill2ActionId, RoleState.Skill); return; }
-        if (currentInput.skill3 && IsCdReady(skill3ActionId)) { PlayAction(skill3ActionId, RoleState.Skill); return; }
+        if (currentInput.skill3 && IsFullChakra && IsCdReady(skill3ActionId)) { PlayAction(skill3ActionId, RoleState.Skill); return; }
 
         float h = currentInput.horizontal;
         float v = currentInput.vertical;
@@ -190,7 +209,7 @@ public class RoleObject : MonoBehaviour
         {
             if (currentInput.skill1 && IsCdReady(skill1ActionId)) { PlayAction(skill1ActionId, RoleState.Skill); return; }
             if (currentInput.skill2 && IsCdReady(skill2ActionId)) { PlayAction(skill2ActionId, RoleState.Skill); return; }
-            if (currentInput.skill3 && IsCdReady(skill3ActionId)) { PlayAction(skill3ActionId, RoleState.Skill); return; }
+            if (currentInput.skill3 && IsFullChakra && IsCdReady(skill3ActionId)) { PlayAction(skill3ActionId, RoleState.Skill); return; }
         }
 
         bool canMove = currentAction.f_canMove == 1;
@@ -247,6 +266,16 @@ public class RoleObject : MonoBehaviour
         currentAction = action;
         comboQueued = false;
         spawnDone = false; 
+
+        castId++; 
+
+        if (key == ResolveKey(skill1ActionId)) CurrentSkillSlot = 1;
+        else if (key == ResolveKey(skill2ActionId)) CurrentSkillSlot = 2;
+        else if (key == ResolveKey(skill3ActionId)) CurrentSkillSlot = 3;
+        else CurrentSkillSlot = 0;
+
+        // 技能3 吃掉全部豆
+        if (CurrentSkillSlot == 3) chakraBeans = 0;
 
         // CD 从起手开始算（f_cd = 0 的技能/平A 不进 CD）
         if (action.f_cd > 0f)
@@ -314,6 +343,32 @@ public class RoleObject : MonoBehaviour
     public void ClearCd()
     {
         cdReadyTime.Clear();
+    }
+
+    /// <summary>加豆（不超过上限）</summary>
+    public void AddChakra(int count = 1)
+    {
+        if (chakraBeans >= BattleInfo.MaxChakra) return;
+        chakraBeans = Mathf.Min(BattleInfo.MaxChakra, chakraBeans + count);
+    }
+
+    /// <summary>
+    /// 这次施法命中 → 加一颗豆。近战判定和召唤物命中都走这里。
+    /// skillSlot：这次放的技能槽位；cast：施法编号（召唤物生成时记下的）
+    /// </summary>
+    public void GainChakraOnHit(int skillSlot, int cast)
+    {
+        if (skillSlot != 1 && skillSlot != 2) return;   // 只有技能1/2
+        if (beanGivenCast == cast) return;              // 这次施法已经给过
+
+        beanGivenCast = cast;
+        AddChakra(1);
+    }
+
+    /// <summary>近战判定用：直接拿自己当前这次施法</summary>
+    public void GainChakraOnHit()
+    {
+        GainChakraOnHit(CurrentSkillSlot, castId);
     }
 
     // ================== 受击 ==================
@@ -433,6 +488,9 @@ public class RoleObject : MonoBehaviour
             if (roleAnimator.HasState(0, Animator.StringToHash(anim)))
                 roleAnimator.Play(anim);
         }
+
+        if (changed && (newState == RoleState.Idle || newState == RoleState.Run))
+            CurrentSkillSlot = 0;
     }
 
     public void ResetToIdle()

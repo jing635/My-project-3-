@@ -29,7 +29,7 @@ public class PlayerObject : RoleObject
 
     public bool IsSubstituteReady
     {
-        get { return SimTime.Time >= substituteReadyTime; }
+        get { return SimTime.Time >= substituteReadyTime && chakraBeans > 0; }
     }
 
     protected override void Awake()
@@ -46,6 +46,7 @@ public class PlayerObject : RoleObject
         Info = info;
         playerIndex = index;
         isLocal = (index == BattleInfo.PlayerIndex);
+        isLeftSide = (index == 0);        // 0 = 左，1 = 右
 
         if (info != null) roleId = info.CharacterId;
 
@@ -91,6 +92,8 @@ public class PlayerObject : RoleObject
 
         transform.position = new Vector3(behindX, groundY, transform.position.z);
         SetFacing(enemy.transform.position.x - behindX);
+
+        chakraBeans -= 1;
 
         ResetToIdle();
         SetInvincible(substituteInvincible);

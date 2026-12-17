@@ -25,6 +25,11 @@ public class BattlePanel : BasePanel
     public Image Skill3CD_Mask;
     public Image SubstituteCD_Mask;
 
+    [Header("查克拉豆")]
+    public Slider chakraSlider;
+
+    private int lastChakra = -1;
+
 
     [Header("有人死了要重新加载时用（拖场景里的 LoadingPanel）")]
     public LoadingPanel loadingPanel;
@@ -39,6 +44,14 @@ public class BattlePanel : BasePanel
 
     public override void Init()
     {
+        if (chakraSlider != null)
+        {
+            chakraSlider.wholeNumbers = true;          // 只能整数
+            chakraSlider.minValue = 0;
+            chakraSlider.maxValue = BattleInfo.MaxChakra;
+            chakraSlider.value = 0;
+        }
+
         Refresh();
     }
 
@@ -51,6 +64,14 @@ public class BattlePanel : BasePanel
         // 我在哪边，CD 就显示哪边的
         PlayerObject me = BattleInfo.IsLeftPlayer ? leftPlayer : rightPlayer;
         if (me == null) return;
+
+        // 查克拉豆：直接读 BattleInfo，只显示自己这边的
+        int myChakra = BattleInfo.IsLeftPlayer ? BattleInfo.leftChakra : BattleInfo.rightChakra;
+        if (lastChakra != myChakra)
+        {
+            lastChakra = myChakra;
+            SetChakra(myChakra);
+        }
 
         SetCd(Skill1CD_Mask, me.GetCdRatio(me.skill1ActionId));
         SetCd(Skill2CD_Mask, me.GetCdRatio(me.skill2ActionId));
@@ -71,6 +92,12 @@ public class BattlePanel : BasePanel
             rightDeadHandled = true;
             HandleDead(rightPlayer);
         }
+    }
+
+    public void SetChakra(int count)
+    {
+        if (chakraSlider == null) return;
+        chakraSlider.value = Mathf.Clamp(count, 0, BattleInfo.MaxChakra);
     }
 
      private void HandleDead(PlayerObject p)
@@ -111,6 +138,10 @@ public class BattlePanel : BasePanel
     {
         Fill(leftPlayer, leftImage, leftName, leftHp);
         Fill(rightPlayer, rightImage, rightName, rightHp);
+
+        int myChakra = BattleInfo.IsLeftPlayer ? BattleInfo.leftChakra : BattleInfo.rightChakra;
+        lastChakra = myChakra;
+        SetChakra(myChakra);
     }
 
     /// <summary>

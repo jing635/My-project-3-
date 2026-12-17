@@ -21,6 +21,9 @@ public class SpawnObject : MonoBehaviour
     private float age;
     private float hitTimer;
     private Animator animator;
+    private int castSlot;        // 召唤时施法者放的是哪个技能（1/2/3）
+    private int castToken;       // 召唤时施法者的 castId
+
 
     private void Awake()
     {
@@ -32,6 +35,10 @@ public class SpawnObject : MonoBehaviour
         speed = spd;
         life = lifetime;
         dir = from != null ? from.Facing : 1f;
+
+        // 记下"这次施法"：召唤物晚一点命中时，技能动作可能已经结束了
+        castSlot = from != null ? from.CurrentSkillSlot : 0;
+        castToken = from != null ? from.castId : -1;
 
         age = 0f;
         hitTimer = 0f;
@@ -128,6 +135,10 @@ public class SpawnObject : MonoBehaviour
             {
                 target.OnKnockUp(dmg, caster);
             }
+
+            // 召唤物打中也给施法者加豆（一次施法只加一颗，里面自己判）
+            if (caster != null)
+                caster.GainChakraOnHit(castSlot, castToken);      // ← 新增
         }
     }
 }

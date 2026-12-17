@@ -67,6 +67,8 @@ public class CheckDmg : MonoBehaviour
             {
                 target.OnKnockUp(characterDmg, role);
             }
+
+            role.GainChakraOnHit();
         }
     }
 }

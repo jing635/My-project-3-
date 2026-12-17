@@ -13,6 +13,36 @@ public static class BattleInfo
     public static CharacterDmgContainer dmgTable;
     public const int SlotCount = 4;
 
+     // ==================== 查克拉豆（左 / 右各一份） ====================
+
+    public const int MaxChakra = 4;
+    public const int StartChakra = 2;
+
+    public static int leftChakra = StartChakra;      // 左边（playerIndex 0）
+    public static int rightChakra = StartChakra;     // 右边（playerIndex 1）
+
+    public static int GetChakra(bool left)
+    {
+        return left ? leftChakra : rightChakra;
+    }
+
+    public static void SetChakra(bool left, int count)
+    {
+        count = Mathf.Clamp(count, 0, MaxChakra);
+
+        if (left) leftChakra = count;
+        else rightChakra = count;
+    }
+
+    /// <summary>开新局：两边都回 2 颗</summary>
+    public static void ResetChakra()
+    {
+        leftChakra = StartChakra;
+        rightChakra = StartChakra;
+    }
+
+
+
     public static bool IsReady { get; private set; }
     public static int RoomId { get; private set; }
 
@@ -46,6 +76,8 @@ public static class BattleInfo
 
     public static event Action OnReady;
 
+
+
     public static void Apply(ChooseCharacterRes res)
     {
         if (res == null)
@@ -57,6 +89,7 @@ public static class BattleInfo
         RoomId = res.roomId;
         PlayerIndex = res.playerIndex;
         RandomSeed = res.randomSeed;
+        ResetChakra();
 
         // 服务器下发的 1..4 直接对号入座，不做「我方/敌方」重排
         Slots[1] = Find(res.CharacterName1);
@@ -131,6 +164,7 @@ public static class BattleInfo
         RoomId = 0;
         PlayerIndex = 0;
         RandomSeed = 0;
+        ResetChakra();
 
         for (int i = 1; i <= SlotCount; i++)
             Slots[i] = null;
