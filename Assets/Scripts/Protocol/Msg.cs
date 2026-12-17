@@ -24,6 +24,8 @@ public static class MsgId
     public const int BattleResultRes = 308;       // 大厅 → 客户端：记录结果
     public const int FrameInputReq = 311;      // 客户端 → 战斗服：我第 N 帧的输入
     public const int FrameDataNotify = 312;    // 战斗服 → 客户端：第 N 帧所有人的输入
+    public const int LoadingProgressReq = 313;   // 客户端 → 战斗服：我加载到几了
+    public const int LoadingProgressRes = 314;   // 战斗服 → 双方：两边各到几了
 
 }
 public static class MatchCode
@@ -614,5 +616,48 @@ public class FrameDataNotify : BaseMsg
             f.buttons = r.ReadInt();
             inputs.Add(f);
         }
+    }
+}
+
+public class LoadingProgressReq : BaseMsg
+{
+    public int progress;                     // 0 ~ 100
+
+    public override int Id() { return MsgId.LoadingProgressReq; }
+
+    public override byte[] Write()
+    {
+        ByteWriter w = new ByteWriter();
+        w.WriteInt(progress);
+        return w.ToArray();
+    }
+
+    public override void Read(byte[] body)
+    {
+        ByteReader r = new ByteReader(body);
+        progress = r.ReadInt();
+    }
+}
+
+public class LoadingProgressRes : BaseMsg
+{
+    public int leftProgress;                 // playerIndex 0 的进度
+    public int rightProgress;                // playerIndex 1 的进度
+
+    public override int Id() { return MsgId.LoadingProgressRes; }
+
+    public override byte[] Write()
+    {
+        ByteWriter w = new ByteWriter();
+        w.WriteInt(leftProgress);
+        w.WriteInt(rightProgress);
+        return w.ToArray();
+    }
+
+    public override void Read(byte[] body)
+    {
+        ByteReader r = new ByteReader(body);
+        leftProgress = r.ReadInt();
+        rightProgress = r.ReadInt();
     }
 }

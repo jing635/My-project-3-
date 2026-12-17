@@ -39,6 +39,32 @@ public class LoadingPanel : BasePanel
 
     private bool switchMine; 
 
+    public static LoadingPanel Instance { get; private set; }
+
+    // ---- 进度同步 ----
+    private bool localLoaded;          // 我这边的资源装完了
+    private bool enemyLoaded;          // 对手装完了
+    private int enemyProgress;         // 对手的进度 0~100
+    private int lastSentProgress = -1;
+
+    private void Awake() { Instance = this; }
+
+    /// <summary>NetMgr 收到 314 时调这里（静态，面板还没出来也不会崩）</summary>
+    public static void OnProgressNotify(LoadingProgressRes res)
+    {
+        if (Instance == null || res == null) return;
+        Instance.ApplyEnemyProgress(res);
+    }
+
+    private void ApplyEnemyProgress(LoadingProgressRes res)
+    {
+        enemyProgress = BattleInfo.IsLeftPlayer ? res.rightProgress : res.leftProgress;
+        enemyLoaded = enemyProgress >= 100;
+
+        if (localLoaded && !enemyLoaded && tipText != null)
+            tipText.text = "等待对手加载… " + enemyProgress + "%";
+    }
+
     public override void Init()
     {
         // 场景一进来就是第一次加载
@@ -84,8 +110,31 @@ public class LoadingPanel : BasePanel
     private void Restart(bool firstTime)
     {
         StopAllCoroutines();
+
+        localLoaded = false;
+        enemyLoaded = false;
+        enemyProgress = 0;
+        lastSentProgress = -1;
+        aborted = false;  
+
         StartCoroutine(LoadRoutine(firstTime));
+
+        // 主动报一次 0：顺便让服务器把"对手当前的进度"回推给我，
+        // 避免对手早就加载完(100)但我这边重启后收不到它的通知
+        ReportProgress(0);
     }
+
+    private bool aborted;        // 对手掉线，别进战斗了
+
+    /// <summary>对手掉线时由 BattleDataMgr 调，打断等待</summary>
+    public static void NotifyEnemyLeft()
+    {
+        if (Instance == null) return;
+
+        Instance.aborted = true;
+        Instance.enemyLoaded = true;      // 让 while 循环立刻退出
+    }
+
 
     // ==================== 协程：只加载双方上场两个 ====================
     private IEnumerator LoadRoutine(bool firstTime)
@@ -133,6 +182,33 @@ public class LoadingPanel : BasePanel
 
         Debug.Log("[LoadingPanel] 装配完成：我在" + (BattleInfo.IsLeftPlayer ? "左边" : "右边")
             + "（两个客户端看到的是同一幅画面，不镜像）");
+
+        localLoaded = true;
+        SetProgress(1f, "等待对手加载… " + enemyProgress + "%");
+        ReportProgress(100);
+
+        // 等对手也到 100%
+        float waited = 0f;
+        while (!enemyLoaded)
+        {
+            if (aborted) yield break;
+
+            waited += Time.unscaledDeltaTime;
+
+            if (tipText != null)
+                tipText.text = "等待对手加载… " + enemyProgress + "%";
+
+            if (waited > 30f)
+            {
+                Debug.LogWarning("[LoadingPanel] 等对手超过 30 秒，按掉线处理");
+                BattleDataMgr.OnEnemyLeft("对手长时间没有响应");
+                yield break;
+            }
+
+            yield return null;
+        }
+
+        if (aborted) yield break;
 
         SetProgress(1f, "进入战斗");
         yield return new WaitForSecondsRealtime(0.15f);
@@ -205,6 +281,20 @@ public class LoadingPanel : BasePanel
         if (progress != null) progress.value = value;
         if (progressText != null) progressText.text = Mathf.RoundToInt(value * 100f) + "%";
         if (tipText != null) tipText.text = tip;
+
+        ReportProgress(Mathf.RoundToInt(value * 100f));
+    }
+
+    /// <summary>每 5% 发一次，避免刷包</summary>
+    private void ReportProgress(int percent)
+    {
+        if (percent == lastSentProgress) return;
+        if (percent < 100 && lastSentProgress >= 0 && percent - lastSentProgress < 5) return;
+
+        lastSentProgress = percent;
+
+        if (NetMgr.Instance == null || NetMgr.Instance.Battle == null) return;
+        NetMgr.Instance.Battle.Send(new LoadingProgressReq { progress = percent });
     }
 
     private static Sprite LoadSprite(string resName)

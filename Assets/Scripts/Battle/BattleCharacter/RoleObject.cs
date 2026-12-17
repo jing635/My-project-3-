@@ -68,6 +68,18 @@ public class RoleObject : MonoBehaviour
     public bool IsInvincible { get { return SimTime.Time < invincibleEndTime; } }
     /// <summary>当前在放的技能：0 = 不是技能，1/2/3 = 技能1/2/3</summary>
     public int CurrentSkillSlot { get; private set; }
+    public int defense
+    {
+        get
+        {
+            if (State != RoleState.Skill) return 0;      // 待机、跑、平A、受击、击飞都是 0
+
+            if (CurrentSkillSlot == 3) return 2;
+            if (CurrentSkillSlot == 1 || CurrentSkillSlot == 2) return 1;
+
+            return 0;
+        }
+    }
 
     // ---- 内部 ----
     protected RoleInput currentInput;
@@ -395,6 +407,13 @@ public class RoleObject : MonoBehaviour
             return;
         }
 
+        int atkLev = dmg.f_lev <= 0 ? 1 : dmg.f_lev;     // 表里没填就按 1 级算
+        if (atkLev - defense <= 0)
+        {
+            // 霸体：只掉血、不进入受击、不位移
+            return;
+        }
+
         hurtDir = DirectionFrom(attacker);
         hurtSpeed = dmg.f_HitTime > 0f ? dmg.f_HitDis / dmg.f_HitTime : 0f;
 
@@ -412,6 +431,9 @@ public class RoleObject : MonoBehaviour
         Hp = Mathf.Max(0, Hp - dmg.f_damage);
 
         DmgTextTool.Show(dmg.f_damage, transform.position + Vector3.up * 1.6f);
+
+        int atkLev = dmg.f_lev <= 0 ? 1 : dmg.f_lev;
+        if (atkLev - defense <= 0) return;      // 霸体：不击飞，但血已经扣了
 
         Vector2 knock = ParseKnockUp(dmg.f_KnockedUp);
         float dir = DirectionFrom(attacker);

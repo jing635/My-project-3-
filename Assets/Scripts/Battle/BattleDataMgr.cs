@@ -12,7 +12,9 @@ public  class BattleDataMgr
     private static BattleDataMgr instance = new BattleDataMgr();
     public static BattleDataMgr Instance => instance;
     private BattleDataMgr() { }
-     private static bool battleEnded;
+    private static bool battleEnded;
+    private static bool exiting;
+
     public static void OnChooseCharacterRes(ChooseCharacterRes res)
     {
         Debug.Log("[BattleDataMgr] 收到开局数据：房间 " + res.roomId + " playerIndex=" + res.playerIndex);
@@ -43,6 +45,67 @@ public  class BattleDataMgr
         BattleInfo.dmgTable = BinaryDataMgr.Instance.GetTable<CharacterDmgContainer>();
     }
 
+     /// <summary>
+    /// 对手掉线：加载阶段和战斗阶段都走这里。
+    /// 服务端 LeaveRoom 里发的 EnemyLeftNotify 会调过来。
+    /// </summary>
+    public static void OnEnemyLeft(string reason)
+    {
+        if (exiting) return;
+
+        // 正常打完那局、已经回大厅了，就别再弹一次
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "BattleScene") return;
+        if (battleEnded) return;
+
+        exiting = true;
+        battleEnded = true;              // 防止死亡判定再发一次结算
+
+        Debug.LogWarning("[BattleDataMgr] 对手掉线：" + reason);
+
+        // 1) 停帧
+        if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.StopBattle();
+
+        // 2) 叫醒正在等对手的加载界面（不然它会一直卡在等 100%）
+        LoadingPanel.NotifyEnemyLeft();
+
+        // 3) 提示，等玩家点确定
+        TipPanel tip = UIManager.Instance.ShowPanel<TipPanel>();
+
+        if (tip != null)
+        {
+            tip.Show("对手已掉线，战斗结束",
+                () =>
+                {
+                    if (NetMgr.Instance != null)
+                        NetMgr.Instance.StartCoroutine(BackToLobby());
+                });
+        }
+        else
+        {
+            // 极端情况：提示面板都没起来，别把玩家永远卡在战斗场景里
+            Debug.LogError("[BattleDataMgr] TipPanel 没创建成功，直接回大厅");
+            if (NetMgr.Instance != null)
+                NetMgr.Instance.StartCoroutine(BackToLobby());
+        }
+    }
+
+    /// <summary>回游戏大厅（点“确定”之后调）</summary>
+    private static IEnumerator BackToLobby()
+    {
+        yield return null;                     // 等 TipPanel 关掉这一帧
+
+        if (NetMgr.Instance != null) NetMgr.Instance.Battle.Close();
+
+        BattleInfo.Clear();
+        battleEnded = false;
+        exiting = false;
+
+        // Canvas 是 DontDestroyOnLoad 的，换场景不会丢；大厅在别的场景就改这里
+        SceneManager.LoadScene("LoginScene");
+        yield return null;
+
+        UIManager.Instance.ShowPanel<GameLobbyPanel>();
+    }
     // ==================== 战斗结束 ====================
 
     /// <summary>
@@ -54,6 +117,7 @@ public  class BattleDataMgr
     {
         if (battleEnded) return;
         battleEnded = true;
+        if (exiting) return;
 
         string myChars = Name(BattleInfo.MyTeam[0]) + "," + Name(BattleInfo.MyTeam[1]);
         string enemyChars = Name(BattleInfo.EnemyTeam[0]) + "," + Name(BattleInfo.EnemyTeam[1]);
