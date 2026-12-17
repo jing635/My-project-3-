@@ -26,9 +26,11 @@ public class BattlePanel : BasePanel
     public Image SubstituteCD_Mask;
 
     [Header("查克拉豆")]
-    public Slider chakraSlider;
+    public Slider leftChakraSlider;        // 左边（playerIndex 0）的豆
+    public Slider rightChakraSlider;       // 右边（playerIndex 1）的豆
 
-    private int lastChakra = -1;
+    private int lastLeftChakra = -1;
+    private int lastRightChakra = -1;
 
 
     [Header("有人死了要重新加载时用（拖场景里的 LoadingPanel）")]
@@ -44,15 +46,20 @@ public class BattlePanel : BasePanel
 
     public override void Init()
     {
-        if (chakraSlider != null)
-        {
-            chakraSlider.wholeNumbers = true;          // 只能整数
-            chakraSlider.minValue = 0;
-            chakraSlider.maxValue = BattleInfo.MaxChakra;
-            chakraSlider.value = 0;
-        }
+        InitChakraSlider(leftChakraSlider);
+        InitChakraSlider(rightChakraSlider);
 
         Refresh();
+    }
+
+    private void InitChakraSlider(Slider s)
+    {
+        if (s == null) return;
+
+        s.wholeNumbers = true;                 // 只能整数
+        s.minValue = 0;
+        s.maxValue = BattleInfo.MaxChakra;     // 4
+        s.value = 0;
     }
 
     private void Update()
@@ -65,12 +72,17 @@ public class BattlePanel : BasePanel
         PlayerObject me = BattleInfo.IsLeftPlayer ? leftPlayer : rightPlayer;
         if (me == null) return;
 
-        // 查克拉豆：直接读 BattleInfo，只显示自己这边的
-        int myChakra = BattleInfo.IsLeftPlayer ? BattleInfo.leftChakra : BattleInfo.rightChakra;
-        if (lastChakra != myChakra)
+        // 查克拉豆：左右各一根，变了才刷
+        if (lastLeftChakra != BattleInfo.leftChakra)
         {
-            lastChakra = myChakra;
-            SetChakra(myChakra);
+            lastLeftChakra = BattleInfo.leftChakra;
+            SetChakra(true, lastLeftChakra);
+        }
+
+        if (lastRightChakra != BattleInfo.rightChakra)
+        {
+            lastRightChakra = BattleInfo.rightChakra;
+            SetChakra(false, lastRightChakra);
         }
 
         SetCd(Skill1CD_Mask, me.GetCdRatio(me.skill1ActionId));
@@ -94,10 +106,19 @@ public class BattlePanel : BasePanel
         }
     }
 
+    /// <summary>设置某一边的查克拉豆（left = true 是左边）</summary>
+    public void SetChakra(bool left, int count)
+    {
+        Slider s = left ? leftChakraSlider : rightChakraSlider;
+        if (s == null) return;
+
+        s.value = Mathf.Clamp(count, 0, BattleInfo.MaxChakra);
+    }
+
+    /// <summary>设置"我这边"的（技能命中后要主动调就用这个）</summary>
     public void SetChakra(int count)
     {
-        if (chakraSlider == null) return;
-        chakraSlider.value = Mathf.Clamp(count, 0, BattleInfo.MaxChakra);
+        SetChakra(BattleInfo.IsLeftPlayer, count);
     }
 
      private void HandleDead(PlayerObject p)
@@ -139,9 +160,11 @@ public class BattlePanel : BasePanel
         Fill(leftPlayer, leftImage, leftName, leftHp);
         Fill(rightPlayer, rightImage, rightName, rightHp);
 
-        int myChakra = BattleInfo.IsLeftPlayer ? BattleInfo.leftChakra : BattleInfo.rightChakra;
-        lastChakra = myChakra;
-        SetChakra(myChakra);
+        lastLeftChakra = BattleInfo.leftChakra;
+        lastRightChakra = BattleInfo.rightChakra;
+
+        SetChakra(true, lastLeftChakra);
+        SetChakra(false, lastRightChakra);
     }
 
     /// <summary>
