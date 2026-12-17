@@ -86,6 +86,7 @@ GameObject:
   - component: {fileID: 6515387655694571640}
   - component: {fileID: 1094962339590464844}
   - component: {fileID: 5559506068521759892}
+  - component: {fileID: 3297343725987022083}
   m_Layer: 5
   m_Name: LoadingPanel
   m_TagString: Untagged
@@ -164,6 +165,41 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3297343725987022083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 603499090232978018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2998ee8d3fdf79840bd4869d04912fb5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  User1NameText: {fileID: 4740355509900907530}
+  User2NameText: {fileID: 5853609767466400851}
+  slots:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  portraits:
+  - {fileID: 7723037627010347350}
+  - {fileID: 4684149663023048580}
+  - {fileID: 5352232867782298733}
+  - {fileID: 53677194788255650}
+  names:
+  - {fileID: 8793161541013077079}
+  - {fileID: 1114656262130201385}
+  - {fileID: 4036965317495582895}
+  - {fileID: 5871729700390283635}
+  progress: {fileID: 4046165585978386845}
+  progressText: {fileID: 4039185158666483839}
+  tipText: {fileID: 7268242422282044483}
+  leftPlayer: {fileID: 0}
+  rightPlayer: {fileID: 0}
+  battePanel: {fileID: 0}
 --- !u!1 &776583159968849438
 GameObject:
   m_ObjectHideFlags: 0
