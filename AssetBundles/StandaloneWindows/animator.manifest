@@ -1,0 +1,42 @@
+ManifestFileVersion: 0
+CRC: 2292559480
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: df14e7c52db7c1c33260547efae175fc
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 33e7d3bfc4cea645191d16fd650062c3
+  IncrementalBuildHash:
+    serializedVersion: 2
+    Hash: df14e7c52db7c1c33260547efae175fc
+HashAppended: 0
+ClassTypes:
+- Class: 74
+  Script: {instanceID: 0}
+- Class: 91
+  Script: {instanceID: 0}
+- Class: 213
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/ABRes/animator/dead.anim
+- Assets/ABRes/animator/falling.anim
+- Assets/ABRes/animator/spawn.controller
+- Assets/ABRes/animator/skill1.anim
+- Assets/ABRes/animator/spawn.anim
+- Assets/ABRes/animator/idle.anim
+- Assets/ABRes/animator/1a.anim
+- Assets/ABRes/animator/2a.anim
+- Assets/ABRes/animator/3a.anim
+- Assets/ABRes/animator/shouju4.controller
+- Assets/ABRes/animator/knocked up.anim
+- Assets/ABRes/animator/shouju1.controller
+- Assets/ABRes/animator/shouju2.controller
+- Assets/ABRes/animator/skill2.anim
+- Assets/ABRes/animator/knocked down.anim
+- Assets/ABRes/animator/run.anim
+- Assets/ABRes/animator/be attacked.anim
+- Assets/ABRes/animator/skill3.anim
+Dependencies:
+- C:/Users/HP/Desktop/My project (3)/AssetBundles/StandaloneWindows/character

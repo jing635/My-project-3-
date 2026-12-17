@@ -140,6 +140,8 @@ public class RoleObject : MonoBehaviour
                     SetState(IsAlive ? RoleState.Idle : RoleState.Dead);
                 break;
         }
+
+        transform.position = BattleBounds.Clamp(transform.position);
     }
 
 

@@ -709,7 +709,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1209579892
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -925,6 +925,7 @@ GameObject:
   - component: {fileID: 1337162745}
   - component: {fileID: 1337162744}
   - component: {fileID: 1337162743}
+  - component: {fileID: 1337162746}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1006,6 +1007,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1337162746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1337162742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4fd9657c68139e4288d3e567e62cea1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  leftPlayer: {fileID: 653441895}
+  rightPlayer: {fileID: 421079502}
+  bg2: {fileID: 123601585}
+  playerMin: {x: -12, y: -4}
+  playerMax: {x: 12, y: 0}
+  followDelay: 0.5
+  smoothTime: 0.15
+  heightScale: 1
 --- !u!1 &1521861727
 GameObject:
   m_ObjectHideFlags: 0
