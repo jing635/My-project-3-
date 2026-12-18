@@ -8,8 +8,10 @@ using UnityEngine.UI;
 /// </summary>
 public class BattlePanel : BasePanel
 {
-    public PlayerObject leftPlayer;
-    public PlayerObject rightPlayer;
+    // 场景里的两个 player：运行时找
+    private PlayerObject leftPlayer;
+    private PlayerObject rightPlayer;
+
 
     [Header("决斗场倒计时")]
     public TextMeshProUGUI timeText;
@@ -36,12 +38,10 @@ public class BattlePanel : BasePanel
     private int lastRightChakra = -1;
 
 
-    [Header("有人死了要重新加载时用（拖场景里的 LoadingPanel）")]
-    public LoadingPanel loadingPanel;
-
+    
      // ---- 结束判定 ----
-    private bool leftDeadHandled;
-    private bool rightDeadHandled;
+    private bool leftLost;                 // 本小局左边已经判过负
+    private bool rightLost;                // 本小局右边已经判过负
     private int myLoss;                    // 我方已经倒下几个
     private int enemyLoss;                 // 对面已经倒下几个
     private bool battleOver;
@@ -49,10 +49,26 @@ public class BattlePanel : BasePanel
 
     public override void Init()
     {
+        BindPlayers();
+
         InitChakraSlider(leftChakraSlider);
         InitChakraSlider(rightChakraSlider);
 
         Refresh();
+    }
+
+    private void BindPlayers()
+    {
+        leftPlayer = null;
+        rightPlayer = null;
+
+        PlayerObject[] all = FindObjectsOfType<PlayerObject>(true);
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (all[i] == null) continue;
+            if (all[i].playerIndex == 0) leftPlayer = all[i];
+            else if (all[i].playerIndex == 1) rightPlayer = all[i];
+        }
     }
 
     private void InitChakraSlider(Slider s)
@@ -63,6 +79,59 @@ public class BattlePanel : BasePanel
         s.minValue = 0;
         s.maxValue = BattleInfo.MaxChakra;     // 4
         s.value = 0;
+    }
+
+    /// <summary>按 playerIndex 判负</summary>
+    /// <param name="loseIndex">输的那一方：0 = 左，1 = 右（两台机器传的值一定相同）</param>
+    /// <param name="reason">只用于日志和表现，不参与逻辑</param>
+    public void LoseRound(int loseIndex, string reason = null)
+    {
+        if (battleOver) return;
+        if (loseIndex != 0 && loseIndex != 1) return;
+
+        // 本小局同一边只算一次（血被打空、倒计时归零可能撞在一起）
+        if (loseIndex == 0)
+        {
+            if (leftLost) return;
+            leftLost = true;
+        }
+        else
+        {
+            if (rightLost) return;
+            rightLost = true;
+        }
+
+        bool mine = (BattleInfo.PlayerIndex == loseIndex);
+        if (mine) myLoss++;
+        else enemyLoss++;
+
+        Debug.Log("[BattlePanel] " + (mine ? "我方" : "对面") + "输掉本小局（"
+            + (string.IsNullOrEmpty(reason) ? "血量归零" : reason)
+            + "），比分 " + myLoss + " : " + enemyLoss);
+
+        // ---- 整局结束 ----
+        if (myLoss >= 2 || enemyLoss >= 2)
+        {
+            battleOver = true;
+            StopInput();
+            BattleDataMgr.EndBattle(myLoss < 2);      // 我只输了 0/1 个 = 我赢
+            return;
+        }
+
+        // ---- 还有替补：换人 + 重新加载 ----
+        if (mine) BattleInfo.SwitchMyCharacter(1);
+        else BattleInfo.SwitchEnemyCharacter(1);
+
+        LoadingPanel lp = UIManager.Instance.GetPanel<LoadingPanel>();
+        if (lp != null) lp.ShowSwitch(mine);
+        else Debug.LogError("[BattlePanel] 找不到 LoadingPanel");
+    }
+
+    /// <summary>按角色判负（知道是哪个 RoleObject 的时候用）</summary>
+    public void LoseRound(PlayerObject loser, string reason = null)
+    {
+        if (loser == null) return;
+        LoseRound(loser.playerIndex, reason);
     }
 
     private void Update()
@@ -105,17 +174,12 @@ public class BattlePanel : BasePanel
             timeText.color = left <= 10f ? Color.red : Color.white;
         }
 
-        if (leftPlayer != null && leftPlayer.Hp <= 0 && !leftDeadHandled)
-        {
-            leftDeadHandled = true;
-            HandleDead(leftPlayer);
-        }
+        // 血量打空 → 判负（去重和比分都在 LoseRound 里）
+        if (!battleOver && leftPlayer != null && leftPlayer.Hp <= 0)
+            LoseRound(0, "血量归零");
 
-        if (rightPlayer != null && rightPlayer.Hp <= 0 && !rightDeadHandled)
-        {
-            rightDeadHandled = true;
-            HandleDead(rightPlayer);
-        }
+        if (!battleOver && rightPlayer != null && rightPlayer.Hp <= 0)
+            LoseRound(1, "血量归零");
     }
 
     /// <summary>设置某一边的查克拉豆（left = true 是左边）</summary>
@@ -133,25 +197,6 @@ public class BattlePanel : BasePanel
         SetChakra(BattleInfo.IsLeftPlayer, count);
     }
 
-     private void HandleDead(PlayerObject p)
-    {
-        if (battleOver) return;
-
-        bool mine = p.isLocal;
-        if (mine) myLoss++; else enemyLoss++;
-
-        Debug.Log("[BattlePanel] " + (mine ? "我方" : "对面") + "倒下一个，比分 " + myLoss + " : " + enemyLoss);
-
-        if (myLoss >= 2 || enemyLoss >= 2)
-        {
-            battleOver = true;
-            StopInput();
-            BattleDataMgr.EndBattle(myLoss < 2);      // 我只死了 0/1 个 = 我赢
-            return;
-        }
-
-        OnCharacterDead(mine);
-    }
 
     private void StopInput()
     {
@@ -169,6 +214,8 @@ public class BattlePanel : BasePanel
     /// <summary>LoadingPanel 加载完会调这个</summary>
     public void Refresh()
     {
+        BindPlayers();
+
         Fill(leftPlayer, leftImage, leftName, leftHp);
         Fill(rightPlayer, rightImage, rightName, rightHp);
 
@@ -179,20 +226,12 @@ public class BattlePanel : BasePanel
         SetChakra(false, lastRightChakra);
 
         if (timeText != null) timeText.color = Color.white;
+
+        // ★ 新一小局：允许再次判定死亡（比分 myLoss/enemyLoss 不要清！）
+        leftLost = false;
+        rightLost = false;
     }
 
-    /// <summary>
-    /// 某方角色死亡时调这里：换替补 → 重新走一次 LoadingPanel（只显示 2 个）。
-    /// 你处理死亡的地方调 OnCharacterDead(true/false) 就行。
-    /// </summary>
-    public void OnCharacterDead(bool mine)
-    {
-        if (mine) BattleInfo.SwitchMyCharacter(1);
-        else BattleInfo.SwitchEnemyCharacter(1);
-
-        if (loadingPanel != null) loadingPanel.ShowSwitch(mine);
-        else Debug.LogError("[BattePanel] loadingPanel 没拖");
-    }
 
     private void Fill(PlayerObject p, Image icon, TextMeshProUGUI nameText, Slider hp)
     {

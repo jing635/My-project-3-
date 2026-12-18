@@ -15,34 +15,18 @@ public  class BattleDataMgr
     private static bool battleEnded;
     private static bool exiting;
 
-    public static void OnChooseCharacterRes(ChooseCharacterRes res)
+    private static void OnChooseCharacterRes(ChooseCharacterRes res)
     {
-        Debug.Log("[BattleDataMgr] 收到开局数据：房间 " + res.roomId + " playerIndex=" + res.playerIndex);
-
-        battleEnded = false;                 // 新一局，清掉上一局的标志
-
-        // 1. 初始化 BattleInfo
         BattleInfo.Apply(res);
+        GameData.EnemyName = res.enemyName;      // 你原来的
 
-        // 2. 关掉选人 / 匹配界面（它们在大厅 Canvas 上，DontDestroyOnLoad）
         UIManager.Instance.HidePanel<ChooseCharacterPanel>();
 
-
-        if (!BattleInfo.IsReady)
-        {
-            Debug.LogError("[BattleDataMgr] 初始化失败：下发的角色名在 CharacterDatas.json 里找不到");
-            TipPanel tip = UIManager.Instance.ShowPanel<TipPanel>();
-            if (tip != null) tip.Show("角色数据缺失，请返回大厅重试");
-            return;
-        }
-
-        // 3. 进战斗场景；LoadingPanel 是场景里的物体，进来就自己开始第一次加载
         SceneManager.LoadScene("BattleScene");
-        BinaryDataMgr.Instance.LoadTable<CharacterActionContainer, CharacterAction>();  
-        BinaryDataMgr.Instance.LoadTable<CharacterDmgContainer, CharacterDmg>();
 
-        BattleInfo.actionTable = BinaryDataMgr.Instance.GetTable<CharacterActionContainer>();
-        BattleInfo.dmgTable = BinaryDataMgr.Instance.GetTable<CharacterDmgContainer>();
+        // 场景加载是同步的，下一行执行时 PlayerObject / FrameSyncMgr 已经在了
+        LoadingPanel lp = UIManager.Instance.ShowPanel<LoadingPanel>();
+        if (lp != null) lp.ShowFirstTime();      // ShowPanel 对已存在的实例不会调 Init，这里显式开
     }
 
      /// <summary>
@@ -90,21 +74,20 @@ public  class BattleDataMgr
     }
 
     /// <summary>回游戏大厅（点“确定”之后调）</summary>
-    private static IEnumerator BackToLobby()
+    private static IEnumerator BackToLogin(float wait)
     {
-        yield return null;                     // 等 TipPanel 关掉这一帧
+        yield return new WaitForSecondsRealtime(wait);
+
+        UIManager.Instance.HidePanel<BattlePanel>();
+        UIManager.Instance.HidePanel<LoadingPanel>();
 
         if (NetMgr.Instance != null) NetMgr.Instance.Battle.Close();
 
         BattleInfo.Clear();
         battleEnded = false;
-        exiting = false;
-
-        // Canvas 是 DontDestroyOnLoad 的，换场景不会丢；大厅在别的场景就改这里
         SceneManager.LoadScene("LoginScene");
         yield return null;
-
-        UIManager.Instance.ShowPanel<GameLobbyPanel>();
+        UIManager.Instance.ShowPanel<LoginPanel>();
     }
     // ==================== 战斗结束 ====================
 
@@ -139,19 +122,6 @@ public  class BattleDataMgr
 
         NetMgr.Instance.Lobby.Send(req);          // 发给大厅服，不直连数据库
         NetMgr.Instance.StartCoroutine(BackToLogin(3f));
-    }
-
-    private static IEnumerator BackToLogin(float wait)
-    {
-        yield return new WaitForSecondsRealtime(wait);
-
-        if (NetMgr.Instance != null)
-            NetMgr.Instance.Battle.Close();        // 战斗服那条连接用完就断
-
-        BattleInfo.Clear();
-        battleEnded = false;
-
-        SceneManager.LoadScene("LoginScene");
     }
 
     private static string Name(CharacterData d)

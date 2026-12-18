@@ -30,16 +30,12 @@ public class LoadingPanel : BasePanel
     public TextMeshProUGUI progressText;
     public TextMeshProUGUI tipText;
 
-    [Header("场景里的两个 player（拖）")]
-    public PlayerObject leftPlayer;    // playerIndex 0，场景左边
-    public PlayerObject rightPlayer;   // playerIndex 1，场景右边
-
-    [Header("战斗 HUD（拖，加载完刷一下）")]
-    public BattlePanel battePanel;
+    // 场景里的两个 player：运行时找，不再在 Inspector 拖
+    private PlayerObject leftPlayer;
+    private PlayerObject rightPlayer;
 
     private bool switchMine; 
 
-    public static LoadingPanel Instance { get; private set; }
 
     // ---- 进度同步 ----
     private bool localLoaded;          // 我这边的资源装完了
@@ -47,7 +43,23 @@ public class LoadingPanel : BasePanel
     private int enemyProgress;         // 对手的进度 0~100
     private int lastSentProgress = -1;
 
-    private void Awake() { Instance = this; }
+    private void Awake()
+    {
+        BindPlayers();
+    }
+
+    private void BindPlayers()
+    {
+        PlayerObject[] all = FindObjectsOfType<PlayerObject>(true);
+
+        System.Array.Sort(all, (a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+
+        leftPlayer = all.Length > 0 ? all[0] : null;
+        rightPlayer = all.Length > 1 ? all[1] : null;
+
+        if (leftPlayer == null || rightPlayer == null)
+            Debug.LogError("[LoadingPanel] 场景里找不到两个 PlayerObject");
+    }
 
     /// <summary>NetMgr 收到 314 时调这里（静态，面板还没出来也不会崩）</summary>
     public static void OnProgressNotify(LoadingProgressRes res)
@@ -76,6 +88,8 @@ public class LoadingPanel : BasePanel
     {
         gameObject.SetActive(true);
 
+        transform.SetAsLastSibling(); 
+
         SetSlot(0, BattleInfo.MyTeam[0], true);
         SetSlot(1, BattleInfo.MyTeam[1], true);
         SetSlot(2, BattleInfo.EnemyTeam[0], false);
@@ -88,6 +102,8 @@ public class LoadingPanel : BasePanel
     {
         switchMine = mine;
         gameObject.SetActive(true);
+
+        transform.SetAsLastSibling(); 
 
         SetSlot(0, null, true);
         SetSlot(1, MineCurrent, true);
@@ -215,6 +231,11 @@ public class LoadingPanel : BasePanel
 
         if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.StartBattle();
 
+        // 第一次进战斗才创建（换人时 ShowPanel 直接返回已有的那个）
+        BattlePanel bp = UIManager.Instance.ShowPanel<BattlePanel>();
+        if (bp != null) bp.Refresh();
+
+        // 加载界面只失活，不销毁，下次换人还要用
         gameObject.SetActive(false);
     }
 

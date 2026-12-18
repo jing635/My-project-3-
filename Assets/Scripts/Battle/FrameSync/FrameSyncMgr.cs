@@ -205,6 +205,7 @@ public class FrameSyncMgr : MonoBehaviour
     }
 
     /// <summary>本小局时间到：血少的那个角色判负（= 阵亡），后续交给死亡流程</summary>
+    /// <summary>本小局时间到：血少的判负（不扣血，直接换人 / 结束）</summary>
     private void OnRoundTimeUp()
     {
         PlayerObject left = null;
@@ -226,12 +227,11 @@ public class FrameSyncMgr : MonoBehaviour
         }
 
         // 血少者输；一样多判左边输（保证两边算出来是同一个结果）
-        PlayerObject loser = left.Hp <= right.Hp ? left : right;
+        int loseIndex = left.Hp <= right.Hp ? 0 : 1;
 
-        Debug.Log("[FrameSyncMgr] 本小局时间到：" + left.Hp + " vs " + right.Hp
-            + " → " + (loser == left ? "左边" : "右边") + "判负");
-
-        loser.Kill();          // 剩下的全交给 HandleDead → 换人 → LoadingPanel
+         BattlePanel panel = UIManager.Instance.GetPanel<BattlePanel>();
+        if (panel != null) panel.LoseRound(loseIndex, "倒计时归零");
+        else Debug.LogError("[FrameSyncMgr] 找不到 BattlePanel，超时判负没生效");
     }
 
     /// <summary>清掉场上所有召唤物（换人 / 重开时调）</summary>
