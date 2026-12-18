@@ -59,6 +59,9 @@ public class SpawnObject : MonoBehaviour
         if (speed != 0f)
             transform.position += new Vector3(dir * speed * SimTime.Delta, 0f, 0f);
 
+        // ★ 和角色用同一套边界：贴到墙就停在墙边，不会飞出场外
+        transform.position = BattleBounds.Clamp(transform.position);
+
         hitTimer += SimTime.Delta;
         if (hitTimer >= hitInterval)
         {

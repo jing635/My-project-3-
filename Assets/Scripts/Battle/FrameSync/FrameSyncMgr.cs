@@ -52,6 +52,9 @@ public class FrameSyncMgr : MonoBehaviour
 
     public void StartBattle()
     {
+
+        ClearSpawns();    
+
         Roles.Clear();
         Roles.AddRange(FindObjectsOfType<RoleObject>(true));
 
@@ -175,6 +178,23 @@ public class FrameSyncMgr : MonoBehaviour
             p.Tick(input);
         }
 
+        for (int i = Spawns.Count - 1; i >= 0; i--)
+        {
+            SpawnObject s = Spawns[i];
+
+            if (s == null)                      // 被别的地方销毁了
+            {
+                Spawns.RemoveAt(i);
+                continue;
+            }
+
+            if (!s.Tick())                      // 寿命到了
+            {
+                Spawns.RemoveAt(i);
+                Destroy(s.gameObject);
+            }
+        }
+
         // 本小局时间到 → 血少的判负（按死亡处理）
         if (!RoundOver && RoundTimeLeft <= 0f)
         {
@@ -212,5 +232,16 @@ public class FrameSyncMgr : MonoBehaviour
             + " → " + (loser == left ? "左边" : "右边") + "判负");
 
         loser.Kill();          // 剩下的全交给 HandleDead → 换人 → LoadingPanel
+    }
+
+    /// <summary>清掉场上所有召唤物（换人 / 重开时调）</summary>
+    public void ClearSpawns()
+    {
+        for (int i = Spawns.Count - 1; i >= 0; i--)
+        {
+            SpawnObject s = Spawns[i];
+            if (s != null) Destroy(s.gameObject);
+        }
+        Spawns.Clear();
     }
 }
