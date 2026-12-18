@@ -31,9 +31,11 @@ public  class BattleDataMgr
             return;
         }
 
-        // ★ 表必须在进场景之前加载好，RoleObject 一 Awake 就要用
-        BinaryDataMgr.Instance.LoadTable<CharacterActionContainer, CharacterAction>();
-        BinaryDataMgr.Instance.LoadTable<CharacterDmgContainer, CharacterDmg>();
+        if (BinaryDataMgr.Instance.GetTable<CharacterActionContainer>() == null)
+            BinaryDataMgr.Instance.LoadTable<CharacterActionContainer, CharacterAction>();
+            
+        if (BinaryDataMgr.Instance.GetTable<CharacterDmgContainer>() == null)
+            BinaryDataMgr.Instance.LoadTable<CharacterDmgContainer, CharacterDmg>();
 
         BattleInfo.actionTable = BinaryDataMgr.Instance.GetTable<CharacterActionContainer>();
         BattleInfo.dmgTable = BinaryDataMgr.Instance.GetTable<CharacterDmgContainer>();

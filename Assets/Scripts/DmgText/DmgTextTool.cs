@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public static class DmgTextTool
 {
-    private const string PrefabPath = "UI/DamageText";
+    private const string PrefabPath = "UI/DmgText";
     private const int PoolMax = 40;              // 池子上限，超了直接销毁
 
     private static DmgTextItem prefab;

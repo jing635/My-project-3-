@@ -267,17 +267,12 @@ public class LoadingPanel : BasePanel
 
     // ==================== 资源 / 表 ====================
     private static RuntimeAnimatorController LoadControllerByKey(string key)
-    {
-        // 正式走 Resources：Assets/Resources/Animator/{key}.controller
-        RuntimeAnimatorController c = Resources.Load<RuntimeAnimatorController>("Animator/" + key);
-        if (c != null) return c;
-
-#if UNITY_EDITOR
-        // Editor 下直接按路径拿，省得先搬资源
-        c = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/animator/" + key + ".controller");
-#endif
-        return c;
-    }
+{
+    // 走 AB 包：Assets/ABRes/animator/{key}.controller
+    var c = ABMgr.Instance().LoadRes<RuntimeAnimatorController>("animator", key);
+    if (c == null) Debug.LogWarning("[LoadingPanel] animator 包里没有 " + key);
+    return c;
+}
 
 
     // ==================== 小工具 ====================

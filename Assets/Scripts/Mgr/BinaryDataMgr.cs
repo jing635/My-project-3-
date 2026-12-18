@@ -93,7 +93,7 @@ public class BinaryDataMgr
 
             }
 
-            tableDic.Add(typeof(T).Name,containerobj);
+            tableDic[typeof(T).Name] = containerobj;
 
             fs.Close();
         }
