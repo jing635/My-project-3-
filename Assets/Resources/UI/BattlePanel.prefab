@@ -2507,6 +2507,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   leftPlayer: {fileID: 0}
   rightPlayer: {fileID: 0}
+  timeText: {fileID: 5375511640561154637}
   leftImage: {fileID: 4288054775305356990}
   leftImage2: {fileID: 7817145252861928274}
   rightImage: {fileID: 2475245410297684835}

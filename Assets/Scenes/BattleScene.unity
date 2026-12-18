@@ -620,7 +620,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 603499090232978018, guid: 53e393425c5af2943ab49ba7e28491c2, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3297343725987022083, guid: 53e393425c5af2943ab49ba7e28491c2, type: 3}
       propertyPath: battePanel
@@ -708,7 +708,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7727887444363741923, guid: 53e393425c5af2943ab49ba7e28491c2, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1314,6 +1314,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5406357ef1111a4489ecb202911c607c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  roundTime: 60
   spawnTemplates:
   - {fileID: 1209579892}
 --- !u!1 &2004270340
@@ -1519,10 +1520,6 @@ PrefabInstance:
     - target: {fileID: 7051227392778908116, guid: 6e5803fe41a3a2647b76a95a9fa27c93, type: 3}
       propertyPath: m_Name
       value: BattlePanel
-      objectReference: {fileID: 0}
-    - target: {fileID: 8606187209791669859, guid: 6e5803fe41a3a2647b76a95a9fa27c93, type: 3}
-      propertyPath: m_TargetGraphic
-      value: 
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
