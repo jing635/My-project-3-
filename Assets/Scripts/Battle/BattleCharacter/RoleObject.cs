@@ -32,6 +32,7 @@ public class RoleObject : MonoBehaviour
     public float gravity = -35f;
     public float groundY = 0f;
 
+
     [Header("招式 id（CharacterAction 的主键，或只写后半段）")]
     public string attackActionId ="1.1";   // 平A 起手：表里的 1.1.1
     public string skill1ActionId = "2";       // 会解析成 1.2

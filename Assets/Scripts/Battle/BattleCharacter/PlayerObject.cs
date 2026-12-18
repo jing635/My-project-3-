@@ -76,7 +76,7 @@ public class PlayerObject : RoleObject
     /// </summary>
     public void Substitution()
     {
-        if (!isLocal || !IsAlive) return;
+        if (!IsAlive) return;
 
         // CD 没好直接不响应
         if (!IsSubstituteReady) return;
@@ -93,8 +93,7 @@ public class PlayerObject : RoleObject
         transform.position = new Vector3(behindX, groundY, transform.position.z);
         SetFacing(enemy.transform.position.x - behindX);
 
-        chakraBeans -= 1;
-
+        chakraBeans = Mathf.Max(0, chakraBeans - 1);
         ResetToIdle();
         SetInvincible(substituteInvincible);
 
