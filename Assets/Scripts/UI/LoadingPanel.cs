@@ -61,11 +61,15 @@ public class LoadingPanel : BasePanel
             Debug.LogError("[LoadingPanel] 场景里找不到两个 PlayerObject");
     }
 
-    /// <summary>NetMgr 收到 314 时调这里（静态，面板还没出来也不会崩）</summary>
+    /// <summary>NetMgr 收到 314 时调这里</summary>
     public static void OnProgressNotify(LoadingProgressRes res)
     {
-        if (Instance == null || res == null) return;
-        Instance.ApplyEnemyProgress(res);
+        if (res == null) return;
+
+        LoadingPanel p = UIManager.Instance.GetPanel<LoadingPanel>();
+        if (p == null) return;
+
+        p.ApplyEnemyProgress(res);
     }
 
     private void ApplyEnemyProgress(LoadingProgressRes res)
@@ -79,8 +83,6 @@ public class LoadingPanel : BasePanel
 
     public override void Init()
     {
-        // 场景一进来就是第一次加载
-        ShowFirstTime();
     }
 
     // ==================== 两种显示模式 ====================
@@ -143,12 +145,14 @@ public class LoadingPanel : BasePanel
     private bool aborted;        // 对手掉线，别进战斗了
 
     /// <summary>对手掉线时由 BattleDataMgr 调，打断等待</summary>
+    /// <summary>对手掉线时由 BattleDataMgr 调，打断等待</summary>
     public static void NotifyEnemyLeft()
     {
-        if (Instance == null) return;
+        LoadingPanel p = UIManager.Instance.GetPanel<LoadingPanel>();
+        if (p == null) return;
 
-        Instance.aborted = true;
-        Instance.enemyLoaded = true;      // 让 while 循环立刻退出
+        p.aborted = true;
+        p.enemyLoaded = true;      // 让 while 循环立刻退出
     }
 
 
@@ -193,8 +197,6 @@ public class LoadingPanel : BasePanel
         leftPlayer.Enemy = rightPlayer;      
         rightPlayer.Enemy = leftPlayer;
 
-
-        if (battePanel != null) battePanel.Refresh();
 
         Debug.Log("[LoadingPanel] 装配完成：我在" + (BattleInfo.IsLeftPlayer ? "左边" : "右边")
             + "（两个客户端看到的是同一幅画面，不镜像）");

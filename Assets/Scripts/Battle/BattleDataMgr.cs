@@ -15,18 +15,33 @@ public  class BattleDataMgr
     private static bool battleEnded;
     private static bool exiting;
 
-    private static void OnChooseCharacterRes(ChooseCharacterRes res)
+    public static void OnChooseCharacterRes(ChooseCharacterRes res)
     {
+        battleEnded = false;                 // 新一局，清掉上一局的标志
+
         BattleInfo.Apply(res);
-        GameData.EnemyName = res.enemyName;      // 你原来的
 
         UIManager.Instance.HidePanel<ChooseCharacterPanel>();
 
+        if (!BattleInfo.IsReady)
+        {
+            Debug.LogError("[BattleDataMgr] 初始化失败：下发的角色名在 CharacterDatas.json 里找不到");
+            TipPanel tip = UIManager.Instance.ShowPanel<TipPanel>();
+            if (tip != null) tip.Show("角色数据缺失，请返回大厅重试");
+            return;
+        }
+
+        // ★ 表必须在进场景之前加载好，RoleObject 一 Awake 就要用
+        BinaryDataMgr.Instance.LoadTable<CharacterActionContainer, CharacterAction>();
+        BinaryDataMgr.Instance.LoadTable<CharacterDmgContainer, CharacterDmg>();
+
+        BattleInfo.actionTable = BinaryDataMgr.Instance.GetTable<CharacterActionContainer>();
+        BattleInfo.dmgTable = BinaryDataMgr.Instance.GetTable<CharacterDmgContainer>();
+
         SceneManager.LoadScene("BattleScene");
 
-        // 场景加载是同步的，下一行执行时 PlayerObject / FrameSyncMgr 已经在了
         LoadingPanel lp = UIManager.Instance.ShowPanel<LoadingPanel>();
-        if (lp != null) lp.ShowFirstTime();      // ShowPanel 对已存在的实例不会调 Init，这里显式开
+        if (lp != null) lp.ShowFirstTime();
     }
 
      /// <summary>
@@ -61,7 +76,7 @@ public  class BattleDataMgr
                 () =>
                 {
                     if (NetMgr.Instance != null)
-                        NetMgr.Instance.StartCoroutine(BackToLobby());
+                        NetMgr.Instance.StartCoroutine(BackToLogin(0f));
                 });
         }
         else
@@ -69,7 +84,7 @@ public  class BattleDataMgr
             // 极端情况：提示面板都没起来，别把玩家永远卡在战斗场景里
             Debug.LogError("[BattleDataMgr] TipPanel 没创建成功，直接回大厅");
             if (NetMgr.Instance != null)
-                NetMgr.Instance.StartCoroutine(BackToLobby());
+                NetMgr.Instance.StartCoroutine(BackToLogin(0f));
         }
     }
 
@@ -85,9 +100,10 @@ public  class BattleDataMgr
 
         BattleInfo.Clear();
         battleEnded = false;
+        exiting = false; 
         SceneManager.LoadScene("LoginScene");
         yield return null;
-        UIManager.Instance.ShowPanel<LoginPanel>();
+        UIManager.Instance.ShowPanel<GameLobbyPanel>();
     }
     // ==================== 战斗结束 ====================
 
