@@ -140,6 +140,8 @@ public class LoadingPanel : BasePanel
         // 主动报一次 0：顺便让服务器把"对手当前的进度"回推给我，
         // 避免对手早就加载完(100)但我这边重启后收不到它的通知
         ReportProgress(0);
+
+        FrameSyncMgr.ClearPendingRoundStart();   // 防止上一轮的 notify 残留
     }
 
     private bool aborted;        // 对手掉线，别进战斗了
@@ -202,36 +204,34 @@ public class LoadingPanel : BasePanel
             + "（两个客户端看到的是同一幅画面，不镜像）");
 
         localLoaded = true;
-        SetProgress(1f, "等待对手加载… " + enemyProgress + "%");
+        SetProgress(1f, "等待对手加载…");
         ReportProgress(100);
 
-        // 等对手也到 100%
+        // 告诉服务端"我这边好了"，由它决定本轮从哪一帧开始
+        if (NetMgr.Instance != null && NetMgr.Instance.Battle != null)
+            NetMgr.Instance.Battle.Send(new RoundStartReq());
+
         float waited = 0f;
-        while (!enemyLoaded)
+        while (!FrameSyncMgr.RoundStartReceived)
         {
             if (aborted) yield break;
 
             waited += Time.unscaledDeltaTime;
-
-            if (tipText != null)
-                tipText.text = "等待对手加载… " + enemyProgress + "%";
+            if (tipText != null) tipText.text = "等待对手加载… " + enemyProgress + "%";
 
             if (waited > 30f)
             {
-                Debug.LogWarning("[LoadingPanel] 等对手超过 30 秒，按掉线处理");
+                Debug.LogWarning("[LoadingPanel] 等开始帧超过 30 秒，按掉线处理");
                 BattleDataMgr.OnEnemyLeft("对手长时间没有响应");
                 yield break;
             }
-
             yield return null;
         }
-
-        if (aborted) yield break;
 
         SetProgress(1f, "进入战斗");
         yield return new WaitForSecondsRealtime(0.15f);
 
-        if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.StartBattle();
+        FrameSyncMgr.Instance.StartBattle();
 
         // 第一次进战斗才创建（换人时 ShowPanel 直接返回已有的那个）
         BattlePanel bp = UIManager.Instance.ShowPanel<BattlePanel>();
@@ -267,12 +267,12 @@ public class LoadingPanel : BasePanel
 
     // ==================== 资源 / 表 ====================
     private static RuntimeAnimatorController LoadControllerByKey(string key)
-{
-    // 走 AB 包：Assets/ABRes/animator/{key}.controller
-    var c = ABMgr.Instance().LoadRes<RuntimeAnimatorController>("animator", key);
-    if (c == null) Debug.LogWarning("[LoadingPanel] animator 包里没有 " + key);
-    return c;
-}
+    {
+        // 走 AB 包：Assets/ABRes/animator/{key}.controller
+        var c = ABMgr.Instance().LoadRes<RuntimeAnimatorController>("animator", key);
+        if (c == null) Debug.LogWarning("[LoadingPanel] animator 包里没有 " + key);
+        return c;
+    }
 
 
     // ==================== 小工具 ====================

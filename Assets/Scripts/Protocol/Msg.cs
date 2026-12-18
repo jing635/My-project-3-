@@ -26,6 +26,8 @@ public static class MsgId
     public const int FrameDataNotify = 312;    // 战斗服 → 客户端：第 N 帧所有人的输入
     public const int LoadingProgressReq = 313;   // 客户端 → 战斗服：我加载到几了
     public const int LoadingProgressRes = 314;   // 战斗服 → 双方：两边各到几了
+    public const int RoundStartReq = 315;      // 客户端 → 战斗服：我这边加载完了
+    public const int RoundStartNotify = 316;   // 战斗服 → 双方：本轮统一从第 N 帧开始
 
 }
 public static class MatchCode
@@ -659,5 +661,32 @@ public class LoadingProgressRes : BaseMsg
         ByteReader r = new ByteReader(body);
         leftProgress = r.ReadInt();
         rightProgress = r.ReadInt();
+    }
+}
+
+// ============ 回合开始（服务端裁决） ============
+public class RoundStartReq : BaseMsg
+{
+    public override int Id() { return MsgId.RoundStartReq; }
+    public override byte[] Write() { return new ByteWriter().ToArray(); }
+    public override void Read(byte[] body) { }
+}
+
+public class RoundStartNotify : BaseMsg
+{
+    public int frame;            // 本轮第一帧的帧号
+
+    public override int Id() { return MsgId.RoundStartNotify; }
+
+    public override byte[] Write()
+    {
+        ByteWriter w = new ByteWriter();
+        w.WriteInt(frame);
+        return w.ToArray();
+    }
+
+    public override void Read(byte[] body)
+    {
+        frame = new ByteReader(body).ReadInt();
     }
 }

@@ -33,6 +33,7 @@ public class NetMgr : MonoBehaviour
                 GameData.BattleRecords = res.records;
         });
         Battle.On<FrameDataNotify>(FrameSyncMgr.OnFrameData);
+        Battle.On<RoundStartNotify>(FrameSyncMgr.OnRoundStart);
         Battle.On<LoadingProgressRes>(LoadingPanel.OnProgressNotify);
         Battle.On<EnemyLeftNotify>(res => BattleDataMgr.OnEnemyLeft(res.reason));
     }

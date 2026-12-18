@@ -16,6 +16,20 @@ public class FrameSyncMgr : MonoBehaviour
     private int lastSentFrame;
     private readonly Dictionary<int, FrameDataNotify> received = new Dictionary<int, FrameDataNotify>();
 
+    // 服务端下发的本轮起始帧；-1 = 还没收到
+    private static int pendingStartFrame = -1;
+
+    public static bool RoundStartReceived { get { return pendingStartFrame > 0; } }
+    public static void ClearPendingRoundStart() { pendingStartFrame = -1; }
+
+    /// <summary>NetMgr 收到 316 时调（必须是 static，NetMgr 常驻）</summary>
+    public static void OnRoundStart(RoundStartNotify msg)
+    {
+        if (msg == null || msg.frame <= 0) return;
+        pendingStartFrame = msg.frame;
+        Debug.Log("[FrameSync] 收到本轮起始帧 " + msg.frame);
+    }   
+
     [Header("决斗场")]
     public float roundTime = 60f;              // 每一小局多少秒
 
@@ -52,28 +66,32 @@ public class FrameSyncMgr : MonoBehaviour
 
     public void StartBattle()
     {
+        if (!RoundStartReceived)
+        {
+            Debug.LogError("[FrameSync] 还没收到服务端起始帧，拒绝开局");
+            return;
+        }
 
-        ClearSpawns();    
+        int startFrame = pendingStartFrame;
+        pendingStartFrame = -1;            // 消费掉，下一轮重新等
+
+        ClearSpawns();
 
         Roles.Clear();
         Roles.AddRange(FindObjectsOfType<RoleObject>(true));
 
-        if (!running)
-        {
-            SimTime.Reset();
-            running = true;
-            lastSentFrame = 0;
-            lock (received) received.Clear();
-            Debug.Log("[FrameSync] 开始，场上角色 " + Roles.Count + " 个");
-        }
-        else
-        {
-            Debug.Log("[FrameSync] 换人重载，帧号继续 " + SimTime.Frame);
-        }
+        running = true;
 
-        // 首次进入 和 换人后重新进入，都要重新开 60 秒
-        RoundStartFrame = SimTime.Frame;
+        // ★ 关键：帧号对齐服务端，不从 0 开始，也不沿用加载期间跑过的帧
+        SimTime.Frame = startFrame - 1;
+        lastSentFrame = startFrame - 1;
+
+        lock (received) received.Clear();
+
+        RoundStartFrame = startFrame;
         RoundOver = false;
+
+        Debug.Log("[FrameSync] 本轮从第 " + startFrame + " 帧开始，场上 " + Roles.Count + " 个角色");
     }
 
     public void StopBattle()

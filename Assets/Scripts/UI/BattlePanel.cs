@@ -122,6 +122,9 @@ public class BattlePanel : BasePanel
         if (mine) BattleInfo.SwitchMyCharacter(1);
         else BattleInfo.SwitchEnemyCharacter(1);
 
+        // 本小局结束，立刻停帧：不要再收帧、也不要再上报输入
+        if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.StopBattle();
+
         LoadingPanel lp = UIManager.Instance.GetPanel<LoadingPanel>();
         if (lp != null) lp.ShowSwitch(mine);
         else Debug.LogError("[BattlePanel] 找不到 LoadingPanel");
