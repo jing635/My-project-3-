@@ -16,6 +16,22 @@ public class FrameSyncMgr : MonoBehaviour
     private int lastSentFrame;
     private readonly Dictionary<int, FrameDataNotify> received = new Dictionary<int, FrameDataNotify>();
 
+    [Header("决斗场")]
+    public float roundTime = 60f;              // 每一小局多少秒
+
+    public int RoundStartFrame { get; private set; }
+    public bool RoundOver { get; private set; }
+
+    /// <summary>本小局还剩几秒（帧号算，两边一致）</summary>
+    public float RoundTimeLeft
+    {
+        get
+        {
+            float used = (SimTime.Frame - RoundStartFrame) / (float)SimTime.FPS;
+            return Mathf.Max(0f, roundTime - used);
+        }
+    }
+
     [Header("召唤物模板（场景里放 inactive 的，按名字取）")]
     public List<SpawnObject> spawnTemplates = new List<SpawnObject>();
 
@@ -51,6 +67,10 @@ public class FrameSyncMgr : MonoBehaviour
         {
             Debug.Log("[FrameSync] 换人重载，帧号继续 " + SimTime.Frame);
         }
+
+        // 首次进入 和 换人后重新进入，都要重新开 60 秒
+        RoundStartFrame = SimTime.Frame;
+        RoundOver = false;
     }
 
     public void StopBattle()
@@ -155,17 +175,42 @@ public class FrameSyncMgr : MonoBehaviour
             p.Tick(input);
         }
 
-        // 召唤物也要逐帧推进，顺序固定：先角色后召唤物，两边一致
-        for (int i = Spawns.Count - 1; i >= 0; i--)
+        // 本小局时间到 → 血少的判负（按死亡处理）
+        if (!RoundOver && RoundTimeLeft <= 0f)
         {
-            SpawnObject s = Spawns[i];
-            if (s == null) { Spawns.RemoveAt(i); continue; }
-
-            if (!s.Tick())
-            {
-                Spawns.RemoveAt(i);
-                Destroy(s.gameObject);
-            }
+            RoundOver = true;
+            OnRoundTimeUp();
         }
+        
+    }
+
+    /// <summary>本小局时间到：血少的那个角色判负（= 阵亡），后续交给死亡流程</summary>
+    private void OnRoundTimeUp()
+    {
+        PlayerObject left = null;
+        PlayerObject right = null;
+
+        for (int i = 0; i < Roles.Count; i++)
+        {
+            PlayerObject p = Roles[i] as PlayerObject;
+            if (p == null) continue;
+
+            if (p.playerIndex == 0) left = p;
+            else if (p.playerIndex == 1) right = p;
+        }
+
+        if (left == null || right == null)
+        {
+            Debug.LogError("[FrameSyncMgr] 时间到，但场上找不到左右两个角色");
+            return;
+        }
+
+        // 血少者输；一样多判左边输（保证两边算出来是同一个结果）
+        PlayerObject loser = left.Hp <= right.Hp ? left : right;
+
+        Debug.Log("[FrameSyncMgr] 本小局时间到：" + left.Hp + " vs " + right.Hp
+            + " → " + (loser == left ? "左边" : "右边") + "判负");
+
+        loser.Kill();          // 剩下的全交给 HandleDead → 换人 → LoadingPanel
     }
 }

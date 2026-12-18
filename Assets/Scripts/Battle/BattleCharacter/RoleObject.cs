@@ -563,4 +563,11 @@ public class RoleObject : MonoBehaviour
         Hp = maxHp;
         ResetToIdle();
     }
+
+    /// <summary>本小局时间到判负：直接按死亡处理，走正常的换人 / 结算流程</summary>
+    public void Kill()
+    {
+        if (!IsAlive) return;
+        Hp = 0;
+    }
 }

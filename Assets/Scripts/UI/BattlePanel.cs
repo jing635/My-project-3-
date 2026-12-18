@@ -11,6 +11,9 @@ public class BattlePanel : BasePanel
     public PlayerObject leftPlayer;
     public PlayerObject rightPlayer;
 
+    [Header("决斗场倒计时")]
+    public TextMeshProUGUI timeText;
+
     public Image leftImage;
     public Image leftImage2;
     public Image rightImage;
@@ -93,6 +96,15 @@ public class BattlePanel : BasePanel
         // 死亡判定：谁血掉到 0，每人只处理一次
         if (battleOver) return;
 
+        // 本小局剩余时间
+        if (timeText != null && FrameSyncMgr.Instance != null)
+        {
+            float left = FrameSyncMgr.Instance.RoundTimeLeft;
+
+            timeText.text = Mathf.CeilToInt(left).ToString();
+            timeText.color = left <= 10f ? Color.red : Color.white;
+        }
+
         if (leftPlayer != null && leftPlayer.Hp <= 0 && !leftDeadHandled)
         {
             leftDeadHandled = true;
@@ -165,6 +177,8 @@ public class BattlePanel : BasePanel
 
         SetChakra(true, lastLeftChakra);
         SetChakra(false, lastRightChakra);
+
+        if (timeText != null) timeText.color = Color.white;
     }
 
     /// <summary>
