@@ -82,7 +82,6 @@
     <Compile Include="Assets\Scripts\UI\BattlePanel.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_Foo1ChildWrap.cs" />
     <Compile Include="Assets\Scripts\Battle\BattleBounds.cs" />
-    <Compile Include="Assets\Scripts\Battle\BattleCharacter\AIObject.cs" />
     <Compile Include="Assets\XLua\Examples\06_Coroutine\CoroutineTest.cs" />
     <Compile Include="Assets\XLua\Gen\UnityEngine_ColorWrap.cs" />
     <Compile Include="Assets\XLua\Gen\XLuaTest_IExchangerBridge.cs" />

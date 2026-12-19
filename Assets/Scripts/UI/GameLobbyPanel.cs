@@ -26,7 +26,6 @@ public class GameLobbyPanel : BasePanel
             AudioManager.Instance.PlayMusic("click");
             //向服务器发起联机
             NetMgr.Instance.Send(new MatchReq());
-
         });
         
         btnBattleRecord.onClick.AddListener(()=>
@@ -101,6 +100,7 @@ public class GameLobbyPanel : BasePanel
     public void StopTick()
     {
         StopCoroutine(TickCorotine);
+        UIManager.Instance.HidePanel<MatchPanel>();
     }
 }
 

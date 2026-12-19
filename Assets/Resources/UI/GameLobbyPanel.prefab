@@ -307,10 +307,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u8BBE  \u7F6E"
+  m_text: "\u6218  \u7EE9"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 9b11ac039f0ea3f47a64a8c236e8f54c, type: 2}
-  m_sharedMaterial: {fileID: 3701907382659968074, guid: 9b11ac039f0ea3f47a64a8c236e8f54c, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: bd39ab2d76b9faf468cc44452d0035d0, type: 2}
+  m_sharedMaterial: {fileID: -584778077551362595, guid: bd39ab2d76b9faf468cc44452d0035d0, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -605,7 +605,6 @@ MonoBehaviour:
   btnSetting: {fileID: 5535090248166293580}
   btnCharacter: {fileID: 3695380778273298735}
   btnDuelArenaReal: {fileID: 1812299274508567688}
-  btnDuelArenaAi: {fileID: 0}
   btnBattleRecord: {fileID: 4752769898736027188}
 --- !u!1 &5537911122093202199
 GameObject:
@@ -764,7 +763,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -294, y: -171}
+  m_AnchoredPosition: {x: -294, y: -642}
   m_SizeDelta: {x: 160, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5159439594137984252
