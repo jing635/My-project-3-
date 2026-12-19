@@ -11,7 +11,6 @@ public class GameLobbyPanel : BasePanel
     public Button btnSetting;
     public Button btnCharacter;
     public Button btnDuelArenaReal;
-    public Button btnDuelArenaAi;
     public Coroutine TickCorotine;
     public Button btnBattleRecord;
     
