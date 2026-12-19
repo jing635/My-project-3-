@@ -63,15 +63,20 @@ public class GameLobbyPanel : BasePanel
         else if (res.code == 1)
         {
             if (TickCorotine != null) { StopCoroutine(TickCorotine); TickCorotine = null; }
-            
+
             //更新面板信息 连入战斗服 显示choosecharacterpanel
             panel.ChangeInfo(res.message);
-            StopCoroutine(TickCorotine);
+            
             panel.btnCancel.interactable = false;
 
             GameData.Roomid = res.roomId; 
             GameData.EnemyName = res.enemyName; 
-            NetMgr.Instance.Battle.Connect(res.ip, res.port);
+            if (!NetMgr.Instance.Battle.Connect(res.ip, res.port))
+            {
+                UIManager.Instance.ShowPanel<TipPanel>().Show("战斗服连接失败，请确认已启动");
+                UIManager.Instance.ShowPanel<GameLobbyPanel>();
+                return;
+            }
             UIManager.Instance.HidePanel<MatchPanel>();
             UIManager.Instance.ShowPanel<ChooseCharacterPanel>();
 

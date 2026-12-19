@@ -44,7 +44,7 @@ public class CharacterPanel : BasePanel
         ScrollDragRelay relay = svCharacters.gameObject.GetComponent<ScrollDragRelay>();
         if (relay == null) relay = svCharacters.gameObject.AddComponent<ScrollDragRelay>();
         relay.OnDragBegin = () => { if (snapTween != null) snapTween.Kill(); };
-        relay.OnDragEnd =() => PageTool.SnapToNearestPage(svCharacters,currentPageIndex);
+        relay.OnDragEnd = () => { currentPageIndex = PageTool.SnapToNearestPage(svCharacters, currentPageIndex); };
 
         btnLeft.onClick.AddListener(()=>
         {
@@ -184,7 +184,7 @@ public class CharacterPanel : BasePanel
         SelectCharacter(target);
 
         int pageIndex = characterList.IndexOf(target) / 20;
-        PageTool.JumpToPage(svCharacters,currentPageIndex,pageIndex);
+        currentPageIndex = PageTool.JumpToPage(svCharacters, pageIndex);
     }
     
     private void Tip(string text)
