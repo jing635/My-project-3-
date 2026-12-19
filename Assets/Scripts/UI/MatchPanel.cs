@@ -14,6 +14,7 @@ public class MatchPanel : BasePanel
         {
             //发送取消匹配消息
             NetMgr.Instance.Send(new MatchCancelReq());
+            UIManager.Instance.HidePanel<MatchPanel>();
             GameLobbyPanel panel = UIManager.Instance.GetPanel<GameLobbyPanel>();
             panel.StopTick();
         });

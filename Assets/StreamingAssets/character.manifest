@@ -1,15 +1,15 @@
 ManifestFileVersion: 0
-CRC: 4064139818
+CRC: 2525112302
 Hashes:
   AssetFileHash:
     serializedVersion: 2
-    Hash: 1de6a4df9311590f0c122c7a3ef1e0c7
+    Hash: 3f04ff2c3a426cc30780f410445809d5
   TypeTreeHash:
     serializedVersion: 2
     Hash: 033fafe2c9f6c610c3a734393882fd4c
   IncrementalBuildHash:
     serializedVersion: 2
-    Hash: 1de6a4df9311590f0c122c7a3ef1e0c7
+    Hash: 3f04ff2c3a426cc30780f410445809d5
 HashAppended: 0
 ClassTypes:
 - Class: 28
@@ -42,6 +42,7 @@ Assets:
 - Assets/ArtRes/character/shouju_0 53.asset
 - Assets/ArtRes/character/shouju_0 55.asset
 - Assets/ArtRes/character/shouju_0 48.asset
+- Assets/ABRes/SpriteAltas/icon.spriteatlasv2
 - Assets/ArtRes/character/shouju_0 30.asset
 - Assets/ArtRes/character/shouju_0 1.asset
 - Assets/ArtRes/character/shouju_0 21.asset

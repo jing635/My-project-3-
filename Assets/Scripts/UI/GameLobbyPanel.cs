@@ -51,35 +51,45 @@ public class GameLobbyPanel : BasePanel
 
     private void OnMatchRes(MatchRes res)
     {
-        MatchPanel panel = UIManager.Instance.ShowPanel<MatchPanel>();
-        panel.btnCancel.interactable = false;
-        if (res.code == 0)
+        // ---- 排队中：弹面板 + 起倒计时 ----
+        if (res.code == MatchCode.Queued)
         {
-            int seconds = 0;
-            TickCorotine = StartCoroutine(TickRoutine(res.message,seconds));
+            MatchPanel panel = UIManager.Instance.ShowPanel<MatchPanel>();
+            panel.btnCancel.interactable = false;
+
+            if (TickCorotine != null) { StopCoroutine(TickCorotine); TickCorotine = null; }
+            TickCorotine = StartCoroutine(TickRoutine(res.message, 0));
+            return;
         }
-        else if (res.code == 1)
+
+        // ---- 配对成功：停倒计时、连战斗服 ----
+        if (res.code == MatchCode.Succeed)
         {
             if (TickCorotine != null) { StopCoroutine(TickCorotine); TickCorotine = null; }
 
-            //更新面板信息 连入战斗服 显示choosecharacterpanel
-            panel.ChangeInfo(res.message);
-            
-            panel.btnCancel.interactable = false;
+            GameData.Roomid = res.roomId;
+            GameData.EnemyName = res.enemyName;
 
-            GameData.Roomid = res.roomId; 
-            GameData.EnemyName = res.enemyName; 
             if (!NetMgr.Instance.Battle.Connect(res.ip, res.port))
             {
-                UIManager.Instance.HidePanel<MatchPanel>();       // ← 补这句
+                UIManager.Instance.HidePanel<MatchPanel>();
                 UIManager.Instance.ShowPanel<TipPanel>().Show("战斗服连接失败，请确认已启动");
-                return;                                            // ShowPanel<GameLobbyPanel>() 可以删，大厅一直在
+                return;
             }
-            UIManager.Instance.ShowPanel<ChooseCharacterPanel>();
 
+            UIManager.Instance.HidePanel<MatchPanel>();
+            UIManager.Instance.ShowPanel<ChooseCharacterPanel>();
+            return;
         }
-        
+
+        // ---- 已取消 / 取消失败：面板在点按钮时已经关了，这里只收拾残留 ----
+        if (TickCorotine != null) { StopCoroutine(TickCorotine); TickCorotine = null; }
+        UIManager.Instance.HidePanel<MatchPanel>();          // 不存在时是空操作，安全
+
+        if (res.code == MatchCode.Fail)
+            UIManager.Instance.ShowPanel<TipPanel>().Show(res.message);
     }
+
     IEnumerator TickRoutine(string str, int seconds)
     {
         MatchPanel panel = UIManager.Instance.GetPanel<MatchPanel>();
@@ -100,7 +110,6 @@ public class GameLobbyPanel : BasePanel
     public void StopTick()
     {
         StopCoroutine(TickCorotine);
-        UIManager.Instance.HidePanel<MatchPanel>();
     }
 }
 

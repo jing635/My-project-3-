@@ -1,5 +1,5 @@
 ManifestFileVersion: 0
-CRC: 704743545
+CRC: 687451596
 AssetBundleManifest:
   AssetBundleInfos:
     Info_0:
@@ -9,10 +9,6 @@ AssetBundleManifest:
       Name: character
       Dependencies: {}
     Info_2:
-      Name: ui
-      Dependencies:
-        Dependency_0: character
-    Info_3:
       Name: animator
       Dependencies:
         Dependency_0: character
