@@ -114,6 +114,7 @@ public class BattlePanel : BasePanel
         {
             battleOver = true;
             StopInput();
+            if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.StopBattle();
             BattleDataMgr.EndBattle(myLoss < 2);      // 我只输了 0/1 个 = 我赢
             return;
         }

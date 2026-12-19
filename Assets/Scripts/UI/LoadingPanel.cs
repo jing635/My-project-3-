@@ -228,9 +228,16 @@ public class LoadingPanel : BasePanel
             yield return null;
         }
 
+        if (aborted) yield break;
+
         SetProgress(1f, "进入战斗");
         yield return new WaitForSecondsRealtime(0.15f);
 
+        if (FrameSyncMgr.Instance == null)
+        {
+            Debug.LogError("[LoadingPanel] FrameSyncMgr 不存在，BattleScene 没加载起来？");
+            yield break;
+        }
         FrameSyncMgr.Instance.StartBattle();
 
         // 第一次进战斗才创建（换人时 ShowPanel 直接返回已有的那个）

@@ -36,6 +36,11 @@ public class PlayerInputSource : RoleInputSource
         return i;
     }
 
+    public static void Clear()
+    {
+        pending = default(RoleInput);
+    }
+
     public override RoleInput GetInput(RoleObject self, RoleObject enemy) { return Take(); }
 }
 

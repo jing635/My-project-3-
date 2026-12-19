@@ -42,7 +42,7 @@ public class FrameSyncMgr : MonoBehaviour
         get
         {
             float used = (SimTime.Frame - RoundStartFrame) / (float)SimTime.FPS;
-            return Mathf.Max(0f, roundTime - used);
+            return Mathf.Clamp(roundTime - used, 0f, roundTime);
         }
     }
 
@@ -97,6 +97,7 @@ public class FrameSyncMgr : MonoBehaviour
     public void StopBattle()
     {
         running = false;
+        PlayerInputSource.Clear();  
     }
 
     /// <summary>NetMgr 收到帧包后调</summary>
@@ -133,6 +134,7 @@ public class FrameSyncMgr : MonoBehaviour
         int guard = 0;
         while (guard++ < 10)
         {
+            if (!running) break;
             FrameDataNotify msg;
             lock (received)
             {
