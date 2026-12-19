@@ -127,10 +127,17 @@ public class NetConnection
 
                 int msgId;
                 byte[] body;
-                while (Frame.TryUnpack(buffer, ref bufferLen, out msgId, out body))
+                bool fatal = false;
+                while (Frame.TryUnpack(buffer, ref bufferLen, out msgId, out body, out fatal))
                 {
                     pendingIds.Add(msgId);
                     pendingBodies.Add(body);
+                }
+                if (fatal)
+                {
+                    Debug.LogError("[" + name + "] 收到非法包长度，断开");
+                    Close();
+                    return;
                 }
             }
         }
