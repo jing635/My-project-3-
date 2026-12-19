@@ -73,11 +73,10 @@ public class GameLobbyPanel : BasePanel
             GameData.EnemyName = res.enemyName; 
             if (!NetMgr.Instance.Battle.Connect(res.ip, res.port))
             {
+                UIManager.Instance.HidePanel<MatchPanel>();       // ← 补这句
                 UIManager.Instance.ShowPanel<TipPanel>().Show("战斗服连接失败，请确认已启动");
-                UIManager.Instance.ShowPanel<GameLobbyPanel>();
-                return;
+                return;                                            // ShowPanel<GameLobbyPanel>() 可以删，大厅一直在
             }
-            UIManager.Instance.HidePanel<MatchPanel>();
             UIManager.Instance.ShowPanel<ChooseCharacterPanel>();
 
         }
