@@ -19,11 +19,11 @@ public class ChooseCharacterPanel : BasePanel
         LoadUser_Character(ShowUser_Characters(GameData.user_CharacterDatas,GameData.characterDatas.characterdatas));
         btnLast.onClick.AddListener(()=>
         {
-            PageTool.OnClickPrevPage(svChooseCharacter,currentPageIndex);
+            currentPageIndex = PageTool.OnClickPrevPage(svChooseCharacter,currentPageIndex);
         });
         btnNext.onClick.AddListener(()=>
         {
-            PageTool.OnClickNextPage(svChooseCharacter,currentPageIndex);
+            currentPageIndex = PageTool.OnClickNextPage(svChooseCharacter,currentPageIndex);
         });
         btnSure.onClick.AddListener(()=>
         {

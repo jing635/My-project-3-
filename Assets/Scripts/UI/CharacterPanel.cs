@@ -48,12 +48,12 @@ public class CharacterPanel : BasePanel
 
         btnLeft.onClick.AddListener(()=>
         {
-            PageTool.OnClickPrevPage(svCharacters,currentPageIndex);
+            currentPageIndex = PageTool.OnClickPrevPage(svCharacters,currentPageIndex);
         });
 
         btnRight.onClick.AddListener(()=>
         {
-            PageTool.OnClickNextPage(svCharacters,currentPageIndex);
+            currentPageIndex = PageTool.OnClickNextPage(svCharacters,currentPageIndex);
         });
 
         btnCancel.onClick.AddListener(() =>
@@ -146,7 +146,7 @@ public class CharacterPanel : BasePanel
         }
 
         // 所有格子建完之后，决定右边默认显示谁
-        ShowDefaultCharacter(characterList);
+        ShowDefaultCharacter(CharacterListSorted);
     }
 
     //把自己拥有的角色显示在前面

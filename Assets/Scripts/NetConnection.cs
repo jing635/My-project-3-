@@ -27,7 +27,7 @@ public class NetConnection
         get { return socket != null && socket.Connected; }
     }
 
-    public bool Connect(string ip, int port)
+    public bool Connect(string ip, int port, int timeoutMs = 3000)
     {
         Close();
 
@@ -35,7 +35,17 @@ public class NetConnection
         {
             socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             socket.NoDelay = true;
-            socket.Connect(IPAddress.Parse(ip), port);
+
+            IAsyncResult ar = socket.BeginConnect(IPAddress.Parse(ip), port, null, null);
+
+            if (!ar.AsyncWaitHandle.WaitOne(timeoutMs))
+            {
+                Debug.LogError("[" + name + "] 连接超时 " + ip + ":" + port);
+                Close();
+                return false;
+            }
+
+            socket.EndConnect(ar);
             bufferLen = 0;
             Debug.Log("[" + name + "] 已连接 " + ip + ":" + port);
             return true;
@@ -43,7 +53,7 @@ public class NetConnection
         catch (Exception e)
         {
             Debug.LogError("[" + name + "] 连接失败：" + e.Message);
-            socket = null;
+            Close();
             return false;
         }
     }

@@ -29,12 +29,7 @@ public class GameLobbyPanel : BasePanel
             NetMgr.Instance.Send(new MatchReq());
 
         });
-        btnDuelArenaAi.onClick.AddListener(() =>
-        {
-            AudioManager.Instance.PlayMusic("click");
-            UIManager.Instance.HidePanel<GameLobbyPanel>();
-            //UIManager.Instance.ShowPanel<ChooseCharacterPanel>();
-        });
+        
         btnBattleRecord.onClick.AddListener(()=>
         {
             AudioManager.Instance.PlayMusic("click");
@@ -67,6 +62,8 @@ public class GameLobbyPanel : BasePanel
         }
         else if (res.code == 1)
         {
+            if (TickCorotine != null) { StopCoroutine(TickCorotine); TickCorotine = null; }
+            
             //更新面板信息 连入战斗服 显示choosecharacterpanel
             panel.ChangeInfo(res.message);
             StopCoroutine(TickCorotine);
@@ -84,17 +81,19 @@ public class GameLobbyPanel : BasePanel
     IEnumerator TickRoutine(string str, int seconds)
     {
         MatchPanel panel = UIManager.Instance.GetPanel<MatchPanel>();
-        while(true)
+
+        while (panel != null)
         {
-            panel.ChangeInfo(str + "(" + seconds.ToString() + ")");
-            if (seconds == 3)
-            {
-                panel.btnCancel.interactable = true;
-            }
+            panel.ChangeInfo(str + "(" + seconds + ")");
+            if (seconds == 3) panel.btnCancel.interactable = true;
+
             yield return new WaitForSeconds(1f);
             seconds++;
+
+            panel = UIManager.Instance.GetPanel<MatchPanel>();   // 被销毁就退出
         }
-        
+
+        TickCorotine = null;
     }
     public void StopTick()
     {
