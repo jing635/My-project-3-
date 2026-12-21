@@ -214,7 +214,7 @@ AnimatorController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: shouju2
+  m_Name: "\u624B\u97A02"
   serializedVersion: 5
   m_AnimatorParameters: []
   m_AnimatorLayers:
