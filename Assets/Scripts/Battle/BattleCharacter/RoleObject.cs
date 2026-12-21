@@ -96,6 +96,8 @@ public class RoleObject : MonoBehaviour
 
     private Vector2 velocity;
 
+    private Vector3 startPos;          // 进场景时的位置，新开一局复位用
+
     private CharacterAction currentAction;
     private bool comboQueued;
     private bool spawnDone;          // 本段动作的召唤物是否已经放过
@@ -131,6 +133,8 @@ public class RoleObject : MonoBehaviour
         }
 
         if (groundY == 0f) groundY = transform.position.y;
+
+        startPos = transform.position;
 
         Hp = maxHp;
     }
@@ -173,7 +177,7 @@ public class RoleObject : MonoBehaviour
                 break;
         }
 
-        transform.position = BattleBounds.Clamp(transform.position);
+        transform.position = BattleBounds.ClampX(transform.position);
     }
 
 
@@ -563,6 +567,20 @@ public class RoleObject : MonoBehaviour
     {
         Hp = maxHp;
         ResetToIdle();
+    }
+
+    /// <summary>新开一局：位置和物理状态复位到进场景时的样子</summary>
+    public void ResetPosition()
+    {
+        transform.position = startPos;
+
+        velocity = Vector2.zero;
+        hurtDir = 0f;
+        hurtSpeed = 0f;
+
+        currentAction = null;
+        comboQueued = false;
+        spawnDone = false;
     }
 
     /// <summary>本小局时间到判负：直接按死亡处理，走正常的换人 / 结算流程</summary>

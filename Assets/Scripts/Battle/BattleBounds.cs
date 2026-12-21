@@ -35,6 +35,15 @@ public static class BattleBounds
         return pos;
     }
 
+        /// <summary>只夹 X。Y 交给重力和 groundY 管，夹 Y 会把击飞/击倒直接掐死</summary>
+    public static Vector3 ClampX(Vector3 pos)
+    {
+        if (!Has) return pos;
+
+        pos.x = Mathf.Clamp(pos.x, Min.x, Max.x);
+        return pos;
+    }
+
     public static void ClampTransform(Transform t)
     {
         if (!Has || t == null) return;

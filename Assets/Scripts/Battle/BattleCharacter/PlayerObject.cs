@@ -59,6 +59,8 @@ public class PlayerObject : RoleObject
         
         ClearCd();   
         substituteReadyTime = 0f;  
+
+        ResetPosition(); 
         ResetHp();   
     }
 

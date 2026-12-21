@@ -30,6 +30,10 @@ public class LoadingPanel : BasePanel
     public TextMeshProUGUI progressText;
     public TextMeshProUGUI tipText;
 
+    [Header("体验")]
+    [Tooltip("加载界面最少停留多少秒（资源早就好了也不许提前走）")]
+    public float minLoadTime = 3f;
+
     // 场景里的两个 player：运行时找，不再在 Inspector 拖
     private PlayerObject leftPlayer;
     private PlayerObject rightPlayer;
@@ -93,7 +97,19 @@ public class LoadingPanel : BasePanel
         SetSlot(2, BattleInfo.EnemyTeam[0], false);
         SetSlot(3, BattleInfo.EnemyTeam[1], false);
 
+        BindUserNames();
+
         Restart(true);
+    }
+
+    /// <summary>加载界面左右两边的用户名：左边是我，右边是对手</summary>
+    private void BindUserNames()
+    {
+        if (User1NameText != null)
+            User1NameText.text = string.IsNullOrEmpty(GameData.UserName) ? "我" : GameData.UserName;
+
+        if (User2NameText != null)
+            User2NameText.text = string.IsNullOrEmpty(GameData.EnemyName) ? "对手" : GameData.EnemyName;
     }
 
      public void ShowSwitch(bool mine)   // ← 参数加进来
@@ -107,6 +123,8 @@ public class LoadingPanel : BasePanel
         SetSlot(1, MineCurrent, true);
         SetSlot(2, EnemyCurrent, false);
         SetSlot(3, null, false);
+
+        BindUserNames();   
 
         Restart(false);
     }
@@ -184,6 +202,8 @@ public class LoadingPanel : BasePanel
             yield break;                       // ← 关键：别继续，否则下面必然空引用
         }
 
+        float startTime = Time.unscaledTime;
+
         CharacterData mine = firstTime ? BattleInfo.MyTeam[0] : MineCurrent;
         CharacterData theirs = firstTime ? BattleInfo.EnemyTeam[0] : EnemyCurrent;
 
@@ -252,8 +272,13 @@ public class LoadingPanel : BasePanel
         }
 
         if (aborted) yield break;
+        // ===== 最少停留 minLoadTime 秒，避免一闪而过 =====
+        float remain = minLoadTime - (Time.unscaledTime - startTime);
+        if (remain > 0f)
+            yield return new WaitForSecondsRealtime(remain);
 
         SetProgress(1f, "进入战斗");
+
         yield return new WaitForSecondsRealtime(0.15f);
 
         if (FrameSyncMgr.Instance == null)

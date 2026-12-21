@@ -134,6 +134,7 @@ GameObject:
   - component: {fileID: 17944464}
   - component: {fileID: 17944463}
   - component: {fileID: 17944461}
+  - component: {fileID: 17944465}
   m_Layer: 0
   m_Name: Character
   m_TagString: Untagged
@@ -274,6 +275,19 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &17944465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 17944459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df50f8bd6212ac54e9c988a6279ca55e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  role: {fileID: 421079502}
 --- !u!1 &123601583
 GameObject:
   m_ObjectHideFlags: 0
@@ -475,8 +489,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d21ce3c2037ae7409bc45812d4498d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  roleRoot: {fileID: 0}
-  Enemy: {fileID: 0}
+  roleRoot: {fileID: 17944460}
+  Enemy: {fileID: 653441895}
   roleId: 1
   maxHp: 300
   moveSpeed: 6
@@ -576,8 +590,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9d21ce3c2037ae7409bc45812d4498d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  roleRoot: {fileID: 0}
-  Enemy: {fileID: 0}
+  roleRoot: {fileID: 1236214540}
+  Enemy: {fileID: 421079502}
   roleId: 1
   maxHp: 300
   moveSpeed: 6
@@ -776,6 +790,7 @@ GameObject:
   - component: {fileID: 1236214542}
   - component: {fileID: 1236214541}
   - component: {fileID: 1236214543}
+  - component: {fileID: 1236214544}
   m_Layer: 0
   m_Name: Character
   m_TagString: Untagged
@@ -916,6 +931,19 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 0.31, y: 0.43}
   m_EdgeRadius: 0
+--- !u!114 &1236214544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1236214539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df50f8bd6212ac54e9c988a6279ca55e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  role: {fileID: 653441895}
 --- !u!1 &1337162742
 GameObject:
   m_ObjectHideFlags: 0

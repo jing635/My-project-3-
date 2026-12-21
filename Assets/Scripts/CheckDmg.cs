@@ -35,13 +35,30 @@ public class CheckDmg : MonoBehaviour
             return;
         }
 
-        float offsetX = float.Parse(strs[0]);
-        float offsetY = float.Parse(strs[1]);
-        float rectW = float.Parse(strs[2]);
-        float rectH = float.Parse(strs[3]);
+        float roleScale = Mathf.Abs(role.transform.lossyScale.x);
+        if (roleScale <= 0.0001f) roleScale = 1f;
+
+        float offsetX = float.Parse(strs[0]) * roleScale;
+        float offsetY = float.Parse(strs[1]) * roleScale;
+        float rectW   = float.Parse(strs[2]) * roleScale;
+        float rectH   = float.Parse(strs[3]) * roleScale;
 
         Vector2 center = new Vector2(role.Facing == 1f ? offsetX : -offsetX, offsetY)
                        + (Vector2)role.transform.position;
+
+        // ===== 调试：把判定框画出来（绿色，停留 0.5 秒）=====
+        float hx = rectW * 0.5f;
+        float hy = rectH * 0.5f;
+
+        Vector3 lb = new Vector3(center.x - hx, center.y - hy, 0f);
+        Vector3 lt = new Vector3(center.x - hx, center.y + hy, 0f);
+        Vector3 rt = new Vector3(center.x + hx, center.y + hy, 0f);
+        Vector3 rb = new Vector3(center.x + hx, center.y - hy, 0f);
+
+        Debug.DrawLine(lb, lt, Color.green, 2f);
+        Debug.DrawLine(lt, rt, Color.green, 2f);
+        Debug.DrawLine(rt, rb, Color.green, 2f);
+        Debug.DrawLine(rb, lb, Color.green, 2f);
 
         Collider2D[] colliders = Physics2D.OverlapBoxAll(center, new Vector2(rectW, rectH), 0f);
 
