@@ -40,8 +40,7 @@ public  class BattleDataMgr
         BattleInfo.actionTable = BinaryDataMgr.Instance.GetTable<CharacterActionContainer>();
         BattleInfo.dmgTable = BinaryDataMgr.Instance.GetTable<CharacterDmgContainer>();
 
-        SceneManager.LoadScene("BattleScene");
-
+        UIManager.Instance.LoadScene("BattleScene");
         LoadingPanel lp = UIManager.Instance.ShowPanel<LoadingPanel>();
         if (lp != null) lp.ShowFirstTime();
     }

@@ -1038,7 +1038,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1723325127}
-  - component: {fileID: 1723325126}
   - component: {fileID: 1723325128}
   m_Layer: 0
   m_Name: GameObject
@@ -1047,18 +1046,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1723325126
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1723325125}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bb4e6e49abfd8c6479aa7e40b0c4be06, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &1723325127
 Transform:
   m_ObjectHideFlags: 0
