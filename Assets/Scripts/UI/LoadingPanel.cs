@@ -43,22 +43,18 @@ public class LoadingPanel : BasePanel
     private int enemyProgress;         // 对手的进度 0~100
     private int lastSentProgress = -1;
 
-    private void Awake()
-    {
-        BindPlayers();
-    }
 
-    private void BindPlayers()
+    private bool BindPlayers()
     {
         PlayerObject[] all = FindObjectsOfType<PlayerObject>(true);
 
+        if (all.Length < 2) return false;
+
         System.Array.Sort(all, (a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
 
-        leftPlayer = all.Length > 0 ? all[0] : null;
-        rightPlayer = all.Length > 1 ? all[1] : null;
-
-        if (leftPlayer == null || rightPlayer == null)
-            Debug.LogError("[LoadingPanel] 场景里找不到两个 PlayerObject");
+        leftPlayer = all[0];
+        rightPlayer = all[1];
+        return true;
     }
 
     /// <summary>NetMgr 收到 314 时调这里</summary>
@@ -161,6 +157,33 @@ public class LoadingPanel : BasePanel
     // ==================== 协程：只加载双方上场两个 ====================
     private IEnumerator LoadRoutine(bool firstTime)
     {
+            // ① 等场景真正激活再把两个 PlayerObject 绑上（最多等 30 帧）
+        int tries = 0;
+        while ((leftPlayer == null || rightPlayer == null) && tries < 30)
+        {
+            if (BindPlayers()) break;
+            tries++;
+            yield return null;
+        }
+
+        // ② 还是找不到：打清楚日志，然后停在这，不要往下走
+        if (leftPlayer == null || rightPlayer == null)
+        {
+            UnityEngine.SceneManagement.Scene sc =
+                UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+
+            string roots = "";
+            foreach (GameObject go in sc.GetRootGameObjects())
+                roots += go.name + "(active=" + go.activeSelf + ") ";
+
+            Debug.LogError("[LoadingPanel] 等了 " + tries + " 帧还是找不到两个 PlayerObject。"
+                + "当前场景=" + sc.name + " 根对象=" + roots);
+
+            if (tipText != null) tipText.text = "战斗场景加载失败";
+            if (progressText != null) progressText.text = "";
+            yield break;                       // ← 关键：别继续，否则下面必然空引用
+        }
+
         CharacterData mine = firstTime ? BattleInfo.MyTeam[0] : MineCurrent;
         CharacterData theirs = firstTime ? BattleInfo.EnemyTeam[0] : EnemyCurrent;
 
