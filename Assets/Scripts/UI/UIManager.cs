@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 
 public class UIManager 
@@ -18,6 +19,44 @@ public class UIManager
         canvasTrans = GameObject.Find("Canvas").transform;
 
         GameObject.DontDestroyOnLoad(canvasTrans.gameObject);
+
+        EnsureEventSystem();
+    }
+
+    /// <summary>
+    /// 保证全场只有一个 EventSystem，并且它跟着常驻 Canvas 活到游戏结束。
+    /// 场景里不要再放 EventSystem，否则每次 LoadScene 都会多一个。
+    /// </summary>
+    private static void EnsureEventSystem()
+    {
+        EventSystem[] all = Object.FindObjectsOfType<EventSystem>(true);
+
+        // 已经有一个常驻的就留着
+        EventSystem keep = null;
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (all[i].gameObject.scene.name == "DontDestroyOnLoad")
+            {
+                keep = all[i];
+                break;
+            }
+        }
+
+        // 没有就造一个（本项目 Active Input Handling = Input Manager (Old)，用 StandaloneInputModule）
+        if (keep == null)
+        {
+            GameObject go = new GameObject("EventSystem");
+            keep = go.AddComponent<EventSystem>();
+            go.AddComponent<StandaloneInputModule>();
+            GameObject.DontDestroyOnLoad(go);
+        }
+
+        // 多出来的全删掉
+        for (int i = 0; i < all.Length; i++)
+        {
+            if (all[i] != keep)
+                GameObject.Destroy(all[i].gameObject);
+        }
     }
 
     public T ShowPanel<T>() where T : BasePanel

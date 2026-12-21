@@ -1,15 +1,15 @@
 ManifestFileVersion: 0
-CRC: 3092332926
+CRC: 3421331397
 Hashes:
   AssetFileHash:
     serializedVersion: 2
-    Hash: 02c954327166ff4f4061749aded42c8d
+    Hash: 3bdd6cd78b53047056ec8e96edae0edb
   TypeTreeHash:
     serializedVersion: 2
     Hash: 33e7d3bfc4cea645191d16fd650062c3
   IncrementalBuildHash:
     serializedVersion: 2
-    Hash: 02c954327166ff4f4061749aded42c8d
+    Hash: 3bdd6cd78b53047056ec8e96edae0edb
 HashAppended: 0
 ClassTypes:
 - Class: 74
@@ -20,23 +20,23 @@ ClassTypes:
   Script: {instanceID: 0}
 SerializeReferenceClassIdentifiers: []
 Assets:
-- Assets/ABRes/animator/dead.anim
-- Assets/ABRes/animator/falling.anim
+- Assets/ABRes/animator/Dead.anim
+- Assets/ABRes/animator/Falling.anim
 - Assets/ABRes/animator/spawn.controller
 - Assets/ABRes/animator/skill1.anim
 - Assets/ABRes/animator/spawn.anim
-- Assets/ABRes/animator/idle.anim
+- Assets/ABRes/animator/Idle.anim
+- "Assets/ABRes/animator/\u624B\u97A02.controller"
+- "Assets/ABRes/animator/\u624B\u97A04.controller"
 - Assets/ABRes/animator/1a.anim
 - Assets/ABRes/animator/2a.anim
 - Assets/ABRes/animator/3a.anim
-- "Assets/ABRes/animator/\u624B\u97A04.controller"
-- Assets/ABRes/animator/knocked up.anim
+- Assets/ABRes/animator/KnockedUp.anim
 - "Assets/ABRes/animator/\u624B\u97A01.controller"
-- "Assets/ABRes/animator/\u624B\u97A02.controller"
 - Assets/ABRes/animator/skill2.anim
-- Assets/ABRes/animator/knocked down.anim
-- Assets/ABRes/animator/run.anim
-- Assets/ABRes/animator/be attacked.anim
+- Assets/ABRes/animator/KnockedDown.anim
+- Assets/ABRes/animator/Run.anim
+- Assets/ABRes/animator/Hurt.anim
 - Assets/ABRes/animator/skill3.anim
 Dependencies:
 - C:/Users/HP/Desktop/My project (3)/AssetBundles/PC/character
