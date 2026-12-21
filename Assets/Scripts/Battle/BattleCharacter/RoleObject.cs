@@ -44,9 +44,7 @@ public class RoleObject : MonoBehaviour
 
     public RoleInputSource inputSource;
 
-    [Header("查克拉豆")]
-    [Tooltip("是否在左半边（playerIndex 0）。由 PlayerObject.Apply 填")]
-    public bool isLeftSide = true;
+    [System.NonSerialized] public BattleUserInfo user;
 
 /// <summary>每次起手 +1，用来判断"这次施法已经给过豆没有"</summary>
     public int castId { get; private set; }
@@ -55,11 +53,11 @@ public class RoleObject : MonoBehaviour
 
     public int chakraBeans
     {
-        get { return BattleInfo.GetChakra(isLeftSide); }
-        set { BattleInfo.SetChakra(isLeftSide, value); }
+        get { return user != null ? user.Chakra : 0; }
+        set { if (user != null) user.Chakra = value; }
     }
 
-    public bool IsFullChakra { get { return chakraBeans >= BattleInfo.MaxChakra; } }
+    public bool IsFullChakra { get { return user != null && user.IsFullChakra; } }
 
     // ---- 对外只读 ----
     public RoleState State { get; private set; } = RoleState.Idle;
@@ -177,7 +175,11 @@ public class RoleObject : MonoBehaviour
                 break;
         }
 
-        transform.position = BattleBounds.ClampX(transform.position);
+        bool airborne = State == RoleState.KnockedUp || State == RoleState.Falling;
+
+        transform.position = airborne
+            ? BattleBounds.ClampX(transform.position)
+            : BattleBounds.Clamp(transform.position);
     }
 
 
@@ -365,8 +367,8 @@ public class RoleObject : MonoBehaviour
     /// <summary>加豆（不超过上限）</summary>
     public void AddChakra(int count = 1)
     {
-        if (chakraBeans >= BattleInfo.MaxChakra) return;
-        chakraBeans = Mathf.Min(BattleInfo.MaxChakra, chakraBeans + count);
+        if (user == null || user.IsFullChakra) return;
+        user.AddChakra(count);
     }
 
     /// <summary>

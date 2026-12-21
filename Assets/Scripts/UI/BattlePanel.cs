@@ -77,7 +77,7 @@ public class BattlePanel : BasePanel
 
         s.wholeNumbers = true;                 // 只能整数
         s.minValue = 0;
-        s.maxValue = BattleInfo.MaxChakra;     // 4
+        s.maxValue = BattleUserInfo.MaxChakra;    // 4
         s.value = 0;
     }
 
@@ -120,8 +120,7 @@ public class BattlePanel : BasePanel
         }
 
         // ---- 还有替补：换人 + 重新加载 ----
-        if (mine) BattleInfo.SwitchMyCharacter(1);
-        else BattleInfo.SwitchEnemyCharacter(1);
+        BattleInfo.GetUserByIndex(loseIndex).SwitchTo(1);
 
         // 本小局结束，立刻停帧：不要再收帧、也不要再上报输入
         if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.StopBattle();
@@ -149,15 +148,14 @@ public class BattlePanel : BasePanel
         if (me == null) return;
 
         // 查克拉豆：左右各一根，变了才刷
-        if (lastLeftChakra != BattleInfo.leftChakra)
+        if (lastLeftChakra != BattleInfo.LeftUser.Chakra)
         {
-            lastLeftChakra = BattleInfo.leftChakra;
+            lastLeftChakra = BattleInfo.LeftUser.Chakra;
             SetChakra(true, lastLeftChakra);
         }
-
-        if (lastRightChakra != BattleInfo.rightChakra)
+        if (lastRightChakra != BattleInfo.RightUser.Chakra)
         {
-            lastRightChakra = BattleInfo.rightChakra;
+            lastRightChakra = BattleInfo.RightUser.Chakra;
             SetChakra(false, lastRightChakra);
         }
 
@@ -192,7 +190,7 @@ public class BattlePanel : BasePanel
         Slider s = left ? leftChakraSlider : rightChakraSlider;
         if (s == null) return;
 
-        s.value = Mathf.Clamp(count, 0, BattleInfo.MaxChakra);
+        s.value = Mathf.Clamp(count, 0, BattleUserInfo.MaxChakra);
     }
 
     /// <summary>设置"我这边"的（技能命中后要主动调就用这个）</summary>
@@ -223,8 +221,8 @@ public class BattlePanel : BasePanel
         Fill(leftPlayer, leftImage, leftName, leftHp);
         Fill(rightPlayer, rightImage, rightName, rightHp);
 
-        lastLeftChakra = BattleInfo.leftChakra;
-        lastRightChakra = BattleInfo.rightChakra;
+        lastLeftChakra = BattleInfo.LeftUser.Chakra;
+        lastRightChakra = BattleInfo.RightUser.Chakra;
 
         SetChakra(true, lastLeftChakra);
         SetChakra(false, lastRightChakra);

@@ -119,18 +119,23 @@ public  class BattleDataMgr
         battleEnded = true;
         if (exiting) return;
 
-        string myChars = Name(BattleInfo.MyTeam[0]) + "," + Name(BattleInfo.MyTeam[1]);
-        string enemyChars = Name(BattleInfo.EnemyTeam[0]) + "," + Name(BattleInfo.EnemyTeam[1]);
+        BattleUserInfo me = BattleInfo.MyUser;
+        BattleUserInfo enemy = BattleInfo.EnemyUser;
+
+        // 上报的是"这一局带的两个角色"，不是"现在场上那个"
+        string myChars = Name(me.First) + "," + Name(me.Second);
+        string enemyChars = Name(enemy.First) + "," + Name(enemy.Second);
 
         BattleResultReq req = new BattleResultReq
         {
             battleId = BattleInfo.RoomId + "_" + BattleInfo.RandomSeed,
             myName = GameData.UserName,
-            myCharacter1 = Name(BattleInfo.MyTeam[0]),
-            myCharacter2 = Name(BattleInfo.MyTeam[1]),
+            myCharacter1 = Name(me.First),
+            myCharacter2 = Name(me.Second),
+
             enemyName = GameData.EnemyName,
-            enemyCharacter1 = Name(BattleInfo.EnemyTeam[0]),
-            enemyCharacter2 = Name(BattleInfo.EnemyTeam[1]),
+            enemyCharacter1 = Name(enemy.First),
+            enemyCharacter2 = Name(enemy.Second),
             win = iWin ? 1 : 0
         };
 

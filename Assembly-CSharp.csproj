@@ -198,6 +198,7 @@
     <Compile Include="Assets\XLua\Examples\08_Hotfix\StatefullTest.cs" />
     <Compile Include="Assets\XLua\Gen\Tutorial_DerivedClassExtensionsWrap.cs" />
     <Compile Include="Assets\Scripts\UI\RegisterPanel.cs" />
+    <Compile Include="Assets\Scripts\Battle\BattleUserInfo.cs" />
     <Compile Include="Assets\Scripts\Protocol\Msg.cs" />
     <Compile Include="Assets\XLua\Examples\05_NoGc\NoGc.cs" />
     <Compile Include="Assets\XLua\Gen\Tutorial_DerivedClassWrap.cs" />

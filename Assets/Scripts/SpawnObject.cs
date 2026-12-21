@@ -85,9 +85,13 @@ public class SpawnObject : MonoBehaviour
             return;
         }
 
+                // 召唤物自己的缩放是 1，但它是给 5 倍大的角色做的，判定要跟着施法者放大
+        float roleScale = caster != null ? Mathf.Abs(caster.transform.lossyScale.x) : 1f;
+        if (roleScale <= 0.0001f) roleScale = 1f;
+
         // 盒子优先用伤害表里的 f_Check_Range，没填就用 Inspector 的 hitBox
         float offsetX = 0f, offsetY = 0f;
-        Vector2 size = hitBox;
+        Vector2 size = hitBox * roleScale;            // ← 兜底框也乘
 
         if (!string.IsNullOrEmpty(dmg.f_Check_Range))
         {
@@ -101,9 +105,9 @@ public class SpawnObject : MonoBehaviour
                     && float.TryParse(strs[3], out h)
                     && w > 0f && h > 0f)
                 {
-                    offsetX = ox;
-                    offsetY = oy;
-                    size = new Vector2(w, h);
+                    offsetX = ox * roleScale;                     
+                    offsetY = oy * roleScale;                     
+                    size = new Vector2(w, h) * roleScale;        
                 }
             }
         }

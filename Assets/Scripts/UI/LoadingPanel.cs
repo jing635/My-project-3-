@@ -92,10 +92,14 @@ public class LoadingPanel : BasePanel
 
         transform.SetAsLastSibling(); 
 
-        SetSlot(0, BattleInfo.MyTeam[0], true);
-        SetSlot(1, BattleInfo.MyTeam[1], true);
-        SetSlot(2, BattleInfo.EnemyTeam[0], false);
-        SetSlot(3, BattleInfo.EnemyTeam[1], false);
+        BattleUserInfo me = BattleInfo.MyUser;
+        BattleUserInfo enemy = BattleInfo.EnemyUser;
+
+        SetSlot(0, me.First, true);
+        SetSlot(1, me.Second, true);
+        SetSlot(2, enemy.First, false);
+        SetSlot(3, enemy.Second, false);
+
 
         BindUserNames();
 
@@ -131,12 +135,20 @@ public class LoadingPanel : BasePanel
 
     private static CharacterData MineCurrent
     {
-        get { return BattleInfo.myCurrentCharacter != null ? BattleInfo.myCurrentCharacter : BattleInfo.MyTeam[0]; }
+        get
+        {
+            BattleUserInfo me = BattleInfo.MyUser;
+            return me.Current != null ? me.Current : me.First;
+        }
     }
 
     private static CharacterData EnemyCurrent
     {
-        get { return BattleInfo.enemyCurrentCharacter != null ? BattleInfo.enemyCurrentCharacter : BattleInfo.EnemyTeam[0]; }
+        get
+        {
+            BattleUserInfo enemy = BattleInfo.EnemyUser;
+            return enemy.Current != null ? enemy.Current : enemy.First;
+        }
     }
 
     private void Restart(bool firstTime)
@@ -204,8 +216,8 @@ public class LoadingPanel : BasePanel
 
         float startTime = Time.unscaledTime;
 
-        CharacterData mine = firstTime ? BattleInfo.MyTeam[0] : MineCurrent;
-        CharacterData theirs = firstTime ? BattleInfo.EnemyTeam[0] : EnemyCurrent;
+        CharacterData mine = firstTime ? BattleInfo.MyUser.First : MineCurrent;
+        CharacterData theirs = firstTime ? BattleInfo.EnemyUser.First : EnemyCurrent;
 
         // 画面两边一致：playerIndex 0 的人在左边，1 的人在右边
         CharacterData leftInfo = BattleInfo.IsLeftPlayer ? mine : theirs;
