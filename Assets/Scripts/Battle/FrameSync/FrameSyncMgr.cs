@@ -249,8 +249,8 @@ public class FrameSyncMgr : MonoBehaviour
         // 血少者输；一样多判左边输（保证两边算出来是同一个结果）
         int loseIndex = left.Hp <= right.Hp ? 0 : 1;
 
-         BattlePanel panel = UIManager.Instance.GetPanel<BattlePanel>();
-        if (panel != null) panel.LoseRound(loseIndex, "倒计时归零");
+        BattlePanel panel = UIManager.Instance.GetPanel<BattlePanel>();
+        BattleDataMgr.LoseRound(loseIndex, "倒计时归零");
         else Debug.LogError("[FrameSyncMgr] 找不到 BattlePanel，超时判负没生效");
     }
 

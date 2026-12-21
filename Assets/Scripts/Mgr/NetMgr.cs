@@ -34,7 +34,7 @@ public class NetMgr : MonoBehaviour
         });
         Battle.On<FrameDataNotify>(FrameSyncMgr.OnFrameData);
         Battle.On<RoundStartNotify>(FrameSyncMgr.OnRoundStart);
-        Battle.On<LoadingProgressRes>(LoadingPanel.OnProgressNotify);
+        Battle.On<LoadingProgressRes>(BattleDataMgr.OnProgressNotify);
         Battle.On<EnemyLeftNotify>(res => BattleDataMgr.OnEnemyLeft(res.reason));
     }
 
@@ -42,6 +42,9 @@ public class NetMgr : MonoBehaviour
     {
         Lobby.Update();
         Battle.Update();
+
+        // 战斗逻辑只有一个驱动点：推 HUD 数值 + 判死亡
+        BattleDataMgr.Tick();
     }
 
     private void OnDestroy()
