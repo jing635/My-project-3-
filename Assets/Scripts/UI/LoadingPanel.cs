@@ -46,7 +46,7 @@ public class LoadingPanel : BasePanel
         Show(value);
     }
 
-    /// <summary>换人：chars = { 我方当前, 敌方当前 }，另外两个格子失活</summary>
+    //换人：chars = { 我方当前, 敌方当前 }，另外两个格子失活
     public void ShowSwitch(CharacterData[] chars, float value)
     {
         SetSlot(0, At(chars, 0));
@@ -105,14 +105,10 @@ public class LoadingPanel : BasePanel
             names[i].text = data.CharacterName;
     }
 
-    /// <summary>加载界面左右两边的用户名：左边是我，右边是对手</summary>
+    //加载界面左右两边的用户名：左边是我，右边是对手
     private void BindUserNames()
     {
-        if (User1NameText != null)
-            User1NameText.text = string.IsNullOrEmpty(GameData.UserName) ? "我" : GameData.UserName;
-
-        if (User2NameText != null)
-            User2NameText.text = string.IsNullOrEmpty(GameData.EnemyName) ? "对手" : GameData.EnemyName;
+        User1NameText.text = BattleInfo.LeftUser.
     }
 
     private void SetProgress(float value)

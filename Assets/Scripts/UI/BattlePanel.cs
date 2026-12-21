@@ -65,7 +65,7 @@ public class BattlePanel : BasePanel
     {
         TextMeshProUGUI nameText = side == 0 ? leftName : rightName;
         if (nameText != null)
-            nameText.text = (info != null ? info.CharacterName : "--") + (isLocal ? "（我）" : "");
+            nameText.text = (info != null ? info.CharacterName : "--") + (isLocal ? GameData.UserName : GameData.EnemyName);
 
         Image icon = side == 0 ? leftImage : rightImage;
         if (icon == null || info == null) return;
