@@ -31,6 +31,7 @@ public class RoleObject : MonoBehaviour
     public float knockedDownTime = 0.9f;
     public float gravity = -35f;
     public float groundY = 0f;
+    public float standUpInvincible = 2f;    
 
 
     [Header("招式 id（CharacterAction 的主键，或只写后半段）")]
@@ -174,7 +175,12 @@ public class RoleObject : MonoBehaviour
 
             case RoleState.KnockedDown:
                 if (stateTime >= stateDuration)
+                {
                     SetState(IsAlive ? RoleState.Idle : RoleState.Dead);
+
+                    // 起身无敌：和替身一样，碰撞盒消失 + 半透明，打不到也掉不了血
+                    if (IsAlive) SetInvincible(standUpInvincible);
+                }
                 break;
         }
 
