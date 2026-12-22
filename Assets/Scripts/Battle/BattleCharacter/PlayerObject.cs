@@ -10,6 +10,12 @@ public class PlayerObject : RoleObject
     public int playerIndex = -1;
     public bool isLocal;
     public CharacterData Info;
+
+    [Header("脚底方块颜色（自己 = 蓝，对手 = 红）")]
+    public Color localSquareColor = new Color(0.20f, 0.55f, 1f);
+    public Color enemySquareColor = new Color(1f, 0.25f, 0.25f);
+    private SpriteRenderer squareRenderer;
+
     [Header("替身（K 键）")]
     public float substituteDistance = 1.2f;   // 落到敌人身后多远
     public float substituteInvincible = 2f;   // 碰撞盒消失多久
@@ -38,6 +44,10 @@ public class PlayerObject : RoleObject
         base.Awake();
         if (animator == null) animator = GetComponentInChildren<Animator>(true);
         inputSource = null;                   // 谁吃键盘等 Apply 再定
+
+        // 脚底那个方块是根节点的另一个子物体（和 Character 平级）
+        Transform square = transform.Find("Square");
+        if (square != null) squareRenderer = square.GetComponent<SpriteRenderer>();
     }
     /// <summary>LoadingPanel 的协程里调用：身份 + 状态机</summary>
     public void Apply(CharacterData info, int index, RuntimeAnimatorController controller)
@@ -45,7 +55,8 @@ public class PlayerObject : RoleObject
         Info = info;
         playerIndex = index;
         
-        isLocal = (index == BattleInfo.PlayerIndex);
+        isLocal = index == BattleInfo.PlayerIndex;
+        SetSquareColor();     
         if (info != null) roleId = info.CharacterId;
         if (animator != null && controller != null)
             animator.runtimeAnimatorController = controller;
@@ -57,6 +68,14 @@ public class PlayerObject : RoleObject
         ResetPosition(); 
         ResetHp();   
     }
+
+    /// <summary>脚底方块：自己 = 蓝，对手 = 红。按 isLocal 判，不按左右，所以两边看到的颜色是一样的。</summary>
+    private void SetSquareColor()
+    {
+        if (squareRenderer == null) return;
+        squareRenderer.color = isLocal ? localSquareColor : enemySquareColor;
+    }
+
     public override void Tick(RoleInput input)
     {
         base.Tick(input);

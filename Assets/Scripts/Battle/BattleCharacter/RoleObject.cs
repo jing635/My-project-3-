@@ -58,6 +58,8 @@ public class RoleObject : MonoBehaviour
     public RoleState State { get; private set; } = RoleState.Idle;
     public int Hp { get; private set; }
     public bool IsAlive { get { return Hp > 0; } }
+     /// <summary>胸口位置（飘伤害数字用）：把击飞抬起来的高度也算进去</summary>
+    public Vector3 ChestPos { get { return transform.position + Vector3.up * (1.6f + airY); } }
     public float Facing { get; private set; } = 1f;
     public bool IsInvincible { get { return SimTime.Time < invincibleEndTime; } }
     /// <summary>当前在放的技能：0 = 不是技能，1/2/3 = 技能1/2/3</summary>
@@ -91,6 +93,10 @@ public class RoleObject : MonoBehaviour
 
     private Vector3 startPos;          // 进场景时的位置，新开一局复位用
 
+    // 击飞/下落只作用在 Character（带碰撞盒的子物体）上，根节点 Player 留在地面
+    private float airY;                // 当前离地高度，0 = 站在地上
+    private Vector3 roleRootLocalPos;  // Character 的初始 localPosition
+
     private CharacterAction currentAction;
     private bool comboQueued;
     private bool spawnDone;          // 本段动作的召唤物是否已经放过
@@ -123,7 +129,9 @@ public class RoleObject : MonoBehaviour
         {
             roleRenderer = roleRoot.GetComponent<SpriteRenderer>();
             roleAnimator = roleRoot.GetComponent<Animator>();
+            roleRootLocalPos = roleRoot.localPosition;
         }
+        
 
         if (groundY == 0f) groundY = transform.position.y;
 
@@ -401,7 +409,7 @@ public class RoleObject : MonoBehaviour
 
         Hp = Mathf.Max(0, Hp - dmg.f_damage);
 
-        DmgTextTool.Show(dmg.f_damage, transform.position + Vector3.up * 1.6f);
+        DmgTextTool.Show(dmg.f_damage, ChestPos);
 
         if (Hp <= 0)
         {
@@ -432,7 +440,7 @@ public class RoleObject : MonoBehaviour
 
         Hp = Mathf.Max(0, Hp - dmg.f_damage);
 
-        DmgTextTool.Show(dmg.f_damage, transform.position + Vector3.up * 1.6f);
+        DmgTextTool.Show(dmg.f_damage, ChestPos);
 
         int atkLev = dmg.f_lev <= 0 ? 1 : dmg.f_lev;
         if (atkLev - defense <= 0) return;      // 霸体：不击飞，但血已经扣了
@@ -473,23 +481,38 @@ public class RoleObject : MonoBehaviour
     {
         velocity.y += gravity * deltaTime;
 
-        Vector3 pos = transform.position + (Vector3)(velocity * deltaTime);
+        // X 位移给根节点（整个人横着飞出去），Y 位移给 Character（带碰撞盒的那层往上升）
+        transform.position += new Vector3(velocity.x * deltaTime, 0f, 0f);
+        airY += velocity.y * deltaTime;
 
-        if (pos.y <= groundY)
+        if (airY <= 0f)
         {
-            pos.y = groundY;
-            transform.position = pos;
+            airY = 0f;
+            ApplyAirOffset();
 
             velocity = Vector2.zero;
             SetState(RoleState.KnockedDown, knockedDownTime);
         }
         else
         {
-            transform.position = pos;
+            ApplyAirOffset();
 
             if (velocity.y <= 0f && State == RoleState.KnockedUp)
                 SetState(RoleState.Falling);
         }
+    }
+
+    /// <summary>
+    /// 把"离地高度"应用到 Character 子物体上（攻击判定的碰撞盒也在它身上）。
+    /// 根节点 Player 不再动 Y：脚底的 Square 留在地上，Bounds / 摄像机也只跟着走位走。
+    /// </summary>
+    private void ApplyAirOffset()
+    {
+        if (roleRoot == null) return;
+
+        Vector3 p = roleRootLocalPos;
+        p.y += airY;
+        roleRoot.localPosition = p;
     }
 
     // ================== 状态 / 通用 ==================
@@ -520,6 +543,8 @@ public class RoleObject : MonoBehaviour
     public void ResetToIdle()
     {
         velocity = Vector2.zero;
+        airY = 0f;
+        ApplyAirOffset();
         currentAction = null;
         comboQueued = false;
         SetState(RoleState.Idle);
@@ -570,6 +595,9 @@ public class RoleObject : MonoBehaviour
     public void ResetPosition()
     {
         transform.position = startPos;
+
+        airY = 0f;
+        ApplyAirOffset();
 
         velocity = Vector2.zero;
         hurtDir = 0f;

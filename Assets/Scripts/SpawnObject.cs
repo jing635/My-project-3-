@@ -119,7 +119,8 @@ public class SpawnObject : MonoBehaviour
             }
         }
 
-        Vector2 center = new Vector2(offsetX, offsetY) + (Vector2)transform.position;
+        // 盒子按"逻辑高度"摆：spawnYOffset 只抬画面，不能把判定盒子跟着抬高
+        Vector2 center = new Vector2(transform.position.x + offsetX, logicY + offsetY);
 
         // 我们靠 transform 移动，查之前先把 Transform 同步给 2D 物理，
         // 否则命中的是"上一次物理步"的位置。龙卷风 6 米/秒，差一帧就是 0.2 米。
