@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 0ee302fd045977a43bfe34faa63317c1
+guid: 949c8fb26853c3c4ea7dc3a03a672084
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Microsoft YaHei
+  - SimSun
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
