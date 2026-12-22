@@ -11,14 +11,15 @@ using UnityEngine.UI;
 /// 对外只有两个方法：
 ///   ShowFirstTime(chars, 进度) 第一次进战斗：双方各 2 个，4 个格子全亮
 ///   ShowSwitch(chars, 进度)    有人死换人：只亮双方当前上场的 2 个，另外 2 个格子失活
-/// 两个方法的 chars 顺序都是「我方在前、敌方在后」，进度是 0~1。
+/// 两个方法的 chars 顺序都是「左在前、右在后」，进度是 0~1。
+/// 画面不镜像：左 = playerIndex 0，右 = playerIndex 1，两边客户端看到的完全一样。
 /// </summary>
 public class LoadingPanel : BasePanel
 {
-    public TextMeshProUGUI User1NameText;      // 我方名字
-    public TextMeshProUGUI User2NameText;      // 对手名字
+    public TextMeshProUGUI User1NameText;      // 左边玩家名字
+    public TextMeshProUGUI User2NameText;      // 右边玩家名字
 
-    [Header("4 个头像位：0/1 我方，2/3 敌方（拖场景里的物体）")]
+    [Header("4 个头像位：0/1 左边，2/3 右边（拖场景里的物体）")]
     public GameObject[] slots = new GameObject[4];
     public Image[] portraits = new Image[4];
     public TextMeshProUGUI[] names = new TextMeshProUGUI[4];
@@ -35,7 +36,7 @@ public class LoadingPanel : BasePanel
     {
     }
 
-    /// <summary>第一次进战斗：chars = { 我方首发, 我方替补, 敌方首发, 敌方替补 }</summary>
+    /// <summary>第一次进战斗：chars = { 左首发, 左替补, 右首发, 右替补 }</summary>
     public void ShowFirstTime(CharacterData[] chars, float value)
     {
         SetSlot(0, At(chars, 0));
@@ -46,7 +47,7 @@ public class LoadingPanel : BasePanel
         Show(value);
     }
 
-    //换人：chars = { 我方当前, 敌方当前 }，另外两个格子失活
+    //换人：chars = { 左当前, 右当前 }，另外两个格子失活
     public void ShowSwitch(CharacterData[] chars, float value)
     {
         SetSlot(0, At(chars, 0));
@@ -105,10 +106,11 @@ public class LoadingPanel : BasePanel
             names[i].text = data.CharacterName;
     }
 
-    //加载界面左右两边的用户名：左边是我，右边是对手
+    // 加载界面左右两边的用户名：左 = playerIndex 0，右 = playerIndex 1（不镜像）
     private void BindUserNames()
     {
-        User1NameText.text = BattleInfo.LeftUser.
+        if (User1NameText != null) User1NameText.text = BattleInfo.NameOf(0);
+        if (User2NameText != null) User2NameText.text = BattleInfo.NameOf(1);
     }
 
     private void SetProgress(float value)

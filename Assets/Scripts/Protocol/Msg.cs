@@ -286,6 +286,8 @@ public class MatchRes : BaseMsg
     public string ip = "";
     public int port;
     public int roomId;
+    /// <summary>我在哪一边：0 = 左（先进入匹配的那个），1 = 右。整局都不会变。</summary>
+    public int playerIndex;
     public string enemyName = "";
 
     public override int Id() { return MsgId.MatchRes; }
@@ -298,6 +300,7 @@ public class MatchRes : BaseMsg
         w.WriteString(ip);
         w.WriteInt(port);
         w.WriteInt(roomId);
+        w.WriteInt(playerIndex);
         w.WriteString(enemyName);
         return w.ToArray();
     }
@@ -310,6 +313,7 @@ public class MatchRes : BaseMsg
         ip = r.ReadString();
         port = r.ReadInt();
         roomId = r.ReadInt();
+        playerIndex = r.ReadInt();
         enemyName = r.ReadString();
     }
 }
@@ -327,6 +331,8 @@ public class ChooseCharacterReq : BaseMsg
 {
     public int userId;
     public int roomId;
+    /// <summary>大厅匹配时下发的边：0 = 左，1 = 右。战斗服按它决定谁是左边。</summary>
+    public int playerIndex;
     public string CharacterName1 = "";
     public string CharacterName2 = "";
 
@@ -337,6 +343,7 @@ public class ChooseCharacterReq : BaseMsg
         ByteWriter w = new ByteWriter();
         w.WriteInt(userId);
         w.WriteInt(roomId);
+        w.WriteInt(playerIndex);
         w.WriteString(CharacterName1);
         w.WriteString(CharacterName2);
         return w.ToArray();
@@ -347,6 +354,7 @@ public class ChooseCharacterReq : BaseMsg
         ByteReader r = new ByteReader(body);
         userId = r.ReadInt();
         roomId = r.ReadInt();
+        playerIndex = r.ReadInt();
         CharacterName1 = r.ReadString();
         CharacterName2 = r.ReadString();
     }
@@ -355,7 +363,6 @@ public class ChooseCharacterReq : BaseMsg
 public class ChooseCharacterRes : BaseMsg
 {
     public int roomId;
-    public int playerIndex;
     public int randomSeed;
     public string CharacterName1 = "";
     public string CharacterName2 = "";
@@ -368,7 +375,6 @@ public class ChooseCharacterRes : BaseMsg
     {
         ByteWriter w = new ByteWriter();
         w.WriteInt(roomId);
-        w.WriteInt(playerIndex);
         w.WriteInt(randomSeed);
         w.WriteString(CharacterName1);
         w.WriteString(CharacterName2);
@@ -381,7 +387,6 @@ public class ChooseCharacterRes : BaseMsg
     {
         ByteReader r = new ByteReader(body);
         roomId = r.ReadInt();
-        playerIndex = r.ReadInt();
         randomSeed = r.ReadInt();
         CharacterName1 = r.ReadString();
         CharacterName2 = r.ReadString();
@@ -389,6 +394,7 @@ public class ChooseCharacterRes : BaseMsg
         CharacterName4 = r.ReadString();
     }
 }
+
 public class JoinBattleReq : BaseMsg
 {
     public int userId;

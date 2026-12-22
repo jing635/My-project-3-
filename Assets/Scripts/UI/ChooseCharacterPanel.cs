@@ -204,6 +204,7 @@ public class ChooseCharacterPanel : BasePanel
         {
             userId = GameData.UserId,
             roomId = GameData.Roomid,
+            playerIndex = BattleInfo.PlayerIndex,  
             CharacterName1 = firstBtn.Data.CharacterName,
             CharacterName2 = secondBtn.Data.CharacterName
         });

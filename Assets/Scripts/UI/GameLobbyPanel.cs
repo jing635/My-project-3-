@@ -69,6 +69,7 @@ public class GameLobbyPanel : BasePanel
 
             GameData.Roomid = res.roomId;
             GameData.EnemyName = res.enemyName;
+            BattleInfo.PlayerIndex = res.playerIndex; 
 
             if (!NetMgr.Instance.Battle.Connect(res.ip, res.port))
             {

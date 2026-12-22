@@ -113,8 +113,8 @@ public class BattleDataMgr
         float startTime = Time.unscaledTime;
         bool loadLeft = firstTime || switchedSide == 0;
         bool loadRight = firstTime || switchedSide == 1;
-        CharacterData leftInfo = CurrentOf(BattleInfo.LeftUser);
-        CharacterData rightInfo = CurrentOf(BattleInfo.RightUser);
+        CharacterData leftInfo = BattleInfo.Current(0);
+        CharacterData rightInfo = BattleInfo.Current(1);
         RuntimeAnimatorController leftCtrl = null, rightCtrl = null;
         // ② 状态机（和动画表/伤害表）——一次只处理一个角色
         if (loadLeft)
@@ -257,9 +257,9 @@ public class BattleDataMgr
             lastRightHp = rightPlayer.Hp;
             bp.SetHp(1, lastRightHp, rightPlayer.maxHp);
         }
-        int lc = BattleInfo.LeftUser.Chakra;
+        int lc = leftPlayer != null ? leftPlayer.chakraBeans : 0;
         if (lc != lastLeftChakra) { lastLeftChakra = lc; bp.SetChakra(0, lc); }
-        int rc = BattleInfo.RightUser.Chakra;
+        int rc = rightPlayer != null ? rightPlayer.chakraBeans : 0;
         if (rc != lastRightChakra) { lastRightChakra = rc; bp.SetChakra(1, rc); }
         bp.SetTimeLeft(FrameSyncMgr.Instance != null ? FrameSyncMgr.Instance.RoundTimeLeft : 0f);
         // CD 只显示"我这边"的技能
@@ -275,10 +275,10 @@ public class BattleDataMgr
     {
         bp.SetPlayer(0,
             leftPlayer != null ? leftPlayer.Info : null,
-            leftPlayer != null && leftPlayer.isLocal);
+            BattleInfo.NameOf(0));
         bp.SetPlayer(1,
             rightPlayer != null ? rightPlayer.Info : null,
-            rightPlayer != null && rightPlayer.isLocal);
+            BattleInfo.NameOf(1));
     }
 
     // ==================== 判负 / 换人 / 小局 ====================
@@ -308,7 +308,7 @@ public class BattleDataMgr
             return;
         }
         // 换人 → 停帧 → 重新加载（复位在 LoadRoutine 里统一做）
-        if (!BattleInfo.GetUserByIndex(loseIndex).SwitchTo(1))
+        if (!BattleInfo.SwitchTo(loseIndex, 1))
             Debug.LogWarning("[BattleDataMgr] 换人失败：这一边已经没有替补了");
         fighting = false;
         if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.StopBattle();
@@ -341,7 +341,14 @@ public class BattleDataMgr
         ResetBothCdImpl();
         // ④ 召唤物清场
         if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.ClearSpawns();
-        // ⑤ 查克拉豆：这里故意什么都不做 —— 整局保留，输赢都不重置
+
+        // ⑤ 查克拉豆：整局保留，输赢都不重置；只有第一次进战斗才发初始豆
+        if (switchedSide < 0)
+        {
+            if (leftPlayer != null) leftPlayer.chakraBeans = BattleInfo.StartChakra;
+            if (rightPlayer != null) rightPlayer.chakraBeans = BattleInfo.StartChakra;
+        }
+
         leftLost = false;
         rightLost = false;
         lastLeftHp = lastRightHp = -1;
@@ -404,25 +411,22 @@ public class BattleDataMgr
         value = Mathf.Clamp01(value);
         if (firstTime)
         {
-            firstChars[0] = BattleInfo.MyUser.First;
-            firstChars[1] = BattleInfo.MyUser.Second;
-            firstChars[2] = BattleInfo.EnemyUser.First;
-            firstChars[3] = BattleInfo.EnemyUser.Second;
+           // 固定顺序：左首发、左替补、右首发、右替补 —— 两边客户端完全一样
+            firstChars[0] = BattleInfo.First(0);
+            firstChars[1] = BattleInfo.Second(0);
+            firstChars[2] = BattleInfo.First(1);
+            firstChars[3] = BattleInfo.Second(1);
             lp.ShowFirstTime(firstChars, value);
         }
         else
         {
-            switchChars[0] = CurrentOf(BattleInfo.MyUser);
-            switchChars[1] = CurrentOf(BattleInfo.EnemyUser);
+            // 换人：只显示左右现在场上的两个
+            switchChars[0] = BattleInfo.Current(0);
+            switchChars[1] = BattleInfo.Current(1);
             lp.ShowSwitch(switchChars, value);
         }
     }
 
-    private static CharacterData CurrentOf(BattleUserInfo u)
-    {
-        if (u == null) return null;
-        return u.Current != null ? u.Current : u.First;
-    }
 
     // ==================== 对手掉线 / 回大厅 ====================
     private void EnemyLeft(string reason)
@@ -484,20 +488,21 @@ public class BattleDataMgr
         if (battleEnded) return;
         battleEnded = true;
         if (exiting) return;
-        BattleUserInfo me = BattleInfo.MyUser;
-        BattleUserInfo enemy = BattleInfo.EnemyUser;
+         int me = BattleInfo.PlayerIndex;
+        int enemy = 1 - me;
+
         // 上报的是"这一局带的两个角色"，不是"现在场上那个"
-        string myChars = Name(me.First) + "," + Name(me.Second);
-        string enemyChars = Name(enemy.First) + "," + Name(enemy.Second);
+        string myChars = Name(BattleInfo.First(me)) + "," + Name(BattleInfo.Second(me));
+        string enemyChars = Name(BattleInfo.First(enemy)) + "," + Name(BattleInfo.Second(enemy));
         BattleResultReq req = new BattleResultReq
         {
             battleId = BattleInfo.RoomId + "_" + BattleInfo.RandomSeed,
             myName = GameData.UserName,
-            myCharacter1 = Name(me.First),
-            myCharacter2 = Name(me.Second),
+            myCharacter1 = Name(BattleInfo.First(me)),
+            myCharacter2 = Name(BattleInfo.Second(me)),
             enemyName = GameData.EnemyName,
-            enemyCharacter1 = Name(enemy.First),
-            enemyCharacter2 = Name(enemy.Second),
+            enemyCharacter1 = Name(BattleInfo.First(enemy)),
+            enemyCharacter2 = Name(BattleInfo.Second(enemy)),
             win = iWin ? 1 : 0
         };
         Debug.Log("[BattleDataMgr] 战斗结束：" + (iWin ? "胜利" : "失败")
@@ -563,7 +568,7 @@ public class BattleDataMgr
         if (NetMgr.Instance != null) NetMgr.Instance.StopCoroutine(routine);
         routine = null;
     }
-    
+
     private void ResetAll()
     {
         StopRoutine();

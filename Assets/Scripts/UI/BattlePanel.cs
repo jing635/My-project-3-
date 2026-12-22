@@ -54,18 +54,18 @@ public class BattlePanel : BasePanel
 
         s.wholeNumbers = true;
         s.minValue = 0;
-        s.maxValue = BattleUserInfo.MaxChakra;
+        s.maxValue = BattleInfo.MaxChakra;
         s.value = 0;
     }
 
     // ==================== 给逻辑层用的设置方法 ====================
 
     /// <summary>某一边的角色资料（头像 + 名字）</summary>
-    public void SetPlayer(int side, CharacterData info, bool isLocal)
+    public void SetPlayer(int side, CharacterData info, string playerName)
     {
         TextMeshProUGUI nameText = side == 0 ? leftName : rightName;
         if (nameText != null)
-            nameText.text = (info != null ? info.CharacterName : "--") + (isLocal ? GameData.UserName : GameData.EnemyName);
+            nameText.text = (info != null ? info.CharacterName : "--") + playerName;
 
         Image icon = side == 0 ? leftImage : rightImage;
         if (icon == null || info == null) return;
@@ -90,7 +90,7 @@ public class BattlePanel : BasePanel
         Slider s = side == 0 ? leftChakraSlider : rightChakraSlider;
         if (s == null) return;
 
-        s.value = Mathf.Clamp(count, 0, BattleUserInfo.MaxChakra);
+        s.value = Mathf.Clamp(count, 0, BattleInfo.MaxChakra);
     }
 
     /// <summary>本小局倒计时（秒）</summary>
