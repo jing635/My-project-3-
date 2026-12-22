@@ -70,6 +70,9 @@ public class CheckDmg : MonoBehaviour
             // 死了、无敌（替身）都不吃伤害
             if (!target.IsAlive || target.IsInvincible) continue;
 
+            // 倒地的人能不能被打：0 = 能扫地，1 = 不能
+            if (target.State == RoleState.KnockedDown && characterDmg.f_sweep != 0) continue;
+
             // 高度差太大不算命中
             if (Mathf.Abs(target.transform.position.y - role.transform.position.y) > characterDmg.f_distance) continue;
 

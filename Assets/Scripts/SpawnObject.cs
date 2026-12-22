@@ -136,6 +136,9 @@ public class SpawnObject : MonoBehaviour
             // 死了、无敌（替身）都不吃伤害
             if (!target.IsAlive || target.IsInvincible) continue;
 
+            // 倒地的人能不能被打：0 = 能扫地，1 = 不能（和 CheckDmg 同一套规则）
+            if (target.State == RoleState.KnockedDown && dmg.f_sweep != 0) continue;
+
             // 高度差太大不算命中（跟逻辑高度比，画面抬高了也不影响）
             if (Mathf.Abs(target.transform.position.y - logicY) > dmg.f_distance) continue;
 

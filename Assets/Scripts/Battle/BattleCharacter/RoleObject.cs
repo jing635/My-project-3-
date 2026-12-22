@@ -514,11 +514,11 @@ public class RoleObject : MonoBehaviour
     /// </summary>
     private void ApplyAirOffset()
     {
-        if (roleRoot == null) return;
+         if (roleRoot == null) return;
 
-        Vector3 p = roleRootLocalPos;
-        p.y += airY;
-        roleRoot.localPosition = p;
+        // 注意：Player 根节点是 5 倍缩放，改 localPosition 会被放大 5 倍（人就飞太高了）。
+        // 所以先把 Character 的基准位置换成世界坐标，再用世界单位把 airY 加上去。
+        roleRoot.position = transform.TransformPoint(roleRootLocalPos) + Vector3.up * airY;
     }
 
     // ================== 状态 / 通用 ==================

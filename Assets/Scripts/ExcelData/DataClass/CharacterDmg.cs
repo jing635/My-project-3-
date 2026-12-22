@@ -8,4 +8,5 @@ public class CharacterDmg
     public float f_distance;
     public int f_lev;
     public int f_damage;
+    public int f_sweep;
 }

@@ -18,14 +18,13 @@ public class GameRoot : MonoBehaviour
         // 顶号通知是全局的，放在这里注册，不管在哪个界面都能收到
         NetMgr.Instance.On<KickNotify>(OnKicked);
 
-        NetMgr.Instance.Connect(serverIP, serverPort);
 
 
         NetMgr.Instance.On<SaveSettingRes>(res =>
         {
             Debug.Log("设置已保存：" + (res.code == Code.Ok ? "成功" : "失败"));
         });
-        
+
         if (!NetMgr.Instance.IsConnected)
         {
             NetMgr.Instance.Connect(serverIP, serverPort);
