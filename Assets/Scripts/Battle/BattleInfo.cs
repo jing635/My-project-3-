@@ -16,5 +16,8 @@ public static class BattleInfo
     public static BattleUserInfo leftUser;
     public static BattleUserInfo rightUser;
     
-    public 
+    public static void Apply(ChooseCharacterRes res)
+    {
+        
+    }
 }

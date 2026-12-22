@@ -59,6 +59,7 @@ public class BattleDataMgr
     public static void OnEnemyLeft(string reason) { instance.EnemyLeft(reason); }
     public static void Tick() { instance.TickImpl(); }
     public static void LoseRound(int loseIndex, string reason = null) { instance.Lose(loseIndex, reason); }
+
     // ==================== 开局 ====================
     private void Enter(ChooseCharacterRes res)
     {
@@ -79,6 +80,7 @@ public class BattleDataMgr
         PushDisplay(lp, true, 0f);
         StartRoutine(LoadRoutine(true, -1));
     }
+
     private static void LoadTables()
     {
         if (BinaryDataMgr.Instance.GetTable<CharacterActionContainer>() == null)
@@ -88,6 +90,7 @@ public class BattleDataMgr
         BattleInfo.actionTable = BinaryDataMgr.Instance.GetTable<CharacterActionContainer>();
         BattleInfo.dmgTable = BinaryDataMgr.Instance.GetTable<CharacterDmgContainer>();
     }
+
     // ==================== 加载协程 ====================
     /// <param name="firstTime">true = 第一次进战斗（双方都要装）；false = 换人</param>
     /// <param name="switchedSide">换人的是哪一边：0 = 左，1 = 右，-1 = 第一次</param>
@@ -179,6 +182,7 @@ public class BattleDataMgr
         if (lp != null) lp.gameObject.SetActive(false);
         routine = null;
     }
+
     /// <summary>加载一个角色，把阶段进度换算成全局进度再推给界面</summary>
     private IEnumerator LoadStage(LoadingPanel lp, bool firstTime, CharacterData info,
                                   float from, float to,
@@ -191,6 +195,7 @@ public class BattleDataMgr
             ReportProgress(Mathf.RoundToInt(localProgress * 100f));
         });
     }
+
     /// <summary>状态机 + （表是整表加载，这里只给进度条一个节奏）</summary>
     private static IEnumerator LoadCharacter(CharacterData info,
                                              Action<RuntimeAnimatorController> onCtrl,
@@ -212,6 +217,7 @@ public class BattleDataMgr
         yield return null;
         if (onProgress != null) onProgress(1f);
     }
+
     private static RuntimeAnimatorController LoadController(string key)
     {
         if (string.IsNullOrEmpty(key)) return null;
@@ -219,6 +225,7 @@ public class BattleDataMgr
         if (c == null) Debug.LogWarning("[BattleDataMgr] animator 包里没有 " + key);
         return c;
     }
+
     // ==================== 每帧：推数据 + 判死亡 ====================
     private void TickImpl()
     {
@@ -237,6 +244,7 @@ public class BattleDataMgr
         if (rightPlayer.Hp <= 0)
             Lose(1, "血量归零");
     }
+
     private void PushHud(BattlePanel bp)
     {
         if (leftPlayer != null && leftPlayer.Hp != lastLeftHp)
@@ -262,6 +270,7 @@ public class BattleDataMgr
         bp.SetCd(3, me.GetCdRatio(me.skill3ActionId));
         bp.SetCd(4, me.SubstituteCdRatio);
     }
+
     private void SetHudPlayers(BattlePanel bp)
     {
         bp.SetPlayer(0,
@@ -271,6 +280,7 @@ public class BattleDataMgr
             rightPlayer != null ? rightPlayer.Info : null,
             rightPlayer != null && rightPlayer.isLocal);
     }
+
     // ==================== 判负 / 换人 / 小局 ====================
     private void Lose(int loseIndex, string reason)
     {
@@ -304,6 +314,7 @@ public class BattleDataMgr
         if (FrameSyncMgr.Instance != null) FrameSyncMgr.Instance.StopBattle();
         StartRoutine(LoadRoutine(false, loseIndex));
     }
+
     // ==================== 小局复位 ====================
     /// <summary>
     /// 每一小局开始前调一次：
@@ -336,24 +347,29 @@ public class BattleDataMgr
         lastLeftHp = lastRightHp = -1;
         lastLeftChakra = lastRightChakra = -1;
     }
+
     /// <summary>双方技能 CD（含替身 CD）全部清空 —— 每一小局开始前调一次</summary>
     public static void ResetBothCd() { instance.ResetBothCdImpl(); }
+
     private void ResetBothCdImpl()
     {
         if (leftPlayer != null) leftPlayer.ResetAllCd();
         if (rightPlayer != null) rightPlayer.ResetAllCd();
     }
+
     private static void ResetHp(PlayerObject p)
     {
         if (p == null) return;
         p.ResetHp();          // 回满血 + 回 Idle（ResetHp 里已经 ResetToIdle 了）
     }
+
     private static void SetSpawn(PlayerObject p, float x, float facing)
     {
         if (p == null) return;
         p.transform.position = new Vector3(x, p.groundY, p.transform.position.z);
         p.SetFacing(facing);
     }
+
     private void FinishBattle()
     {
         battleOver = true;
@@ -363,12 +379,14 @@ public class BattleDataMgr
         if (rightPlayer != null) rightPlayer.inputSource = null;
         EndBattle(myLoss < 2);          // 我只输了 0/1 个 = 我赢
     }
+
     // ==================== 加载进度 ====================
     private void SetEnemyProgress(LoadingProgressRes res)
     {
         if (res == null) return;
         enemyProgress = BattleInfo.IsLeftPlayer ? res.rightProgress : res.leftProgress;
     }
+
     /// <summary>每 5% 发一次，避免刷包</summary>
     private void ReportProgress(int percent)
     {
@@ -378,6 +396,7 @@ public class BattleDataMgr
         if (NetMgr.Instance == null || NetMgr.Instance.Battle == null) return;
         NetMgr.Instance.Battle.Send(new LoadingProgressReq { progress = percent });
     }
+
     /// <summary>把要显示的角色和进度推给加载界面（逻辑层决定显示谁，界面只管画）</summary>
     private void PushDisplay(LoadingPanel lp, bool firstTime, float value)
     {
@@ -398,11 +417,13 @@ public class BattleDataMgr
             lp.ShowSwitch(switchChars, value);
         }
     }
+
     private static CharacterData CurrentOf(BattleUserInfo u)
     {
         if (u == null) return null;
         return u.Current != null ? u.Current : u.First;
     }
+
     // ==================== 对手掉线 / 回大厅 ====================
     private void EnemyLeft(string reason)
     {
@@ -435,6 +456,7 @@ public class BattleDataMgr
                 NetMgr.Instance.StartCoroutine(BackToLogin(0f));
         }
     }
+
     /// <summary>回游戏大厅（点“确定”之后调）</summary>
     private static IEnumerator BackToLogin(float wait)
     {
@@ -450,6 +472,7 @@ public class BattleDataMgr
         yield return null;
         UIManager.Instance.ShowPanel<GameLobbyPanel>();
     }
+
     // ==================== 战斗结束 ====================
     /// <summary>
     /// 某一方最后一个角色死了 → 这里收尾：
@@ -482,10 +505,12 @@ public class BattleDataMgr
         NetMgr.Instance.Lobby.Send(req);          // 发给大厅服，不直连数据库
         NetMgr.Instance.StartCoroutine(BackToLogin(3f));
     }
+
     private static string Name(CharacterData d)
     {
         return d != null ? d.CharacterName : "";
     }
+
     // ==================== 小工具 ====================
     private bool BindPlayers()
     {
@@ -510,6 +535,7 @@ public class BattleDataMgr
         rightPlayer = all[1];
         return true;
     }
+
     private void LogBindFailed()
     {
         Scene sc = SceneManager.GetActiveScene();
@@ -519,6 +545,7 @@ public class BattleDataMgr
         Debug.LogError("[BattleDataMgr] 等了 " + BindTries + " 帧还是找不到两个 PlayerObject。"
             + "当前场景=" + sc.name + " 根对象=" + roots);
     }
+
     private void StartRoutine(IEnumerator e)
     {
         StopRoutine();
@@ -529,12 +556,14 @@ public class BattleDataMgr
         }
         routine = NetMgr.Instance.StartCoroutine(e);
     }
+
     private void StopRoutine()
     {
         if (routine == null) return;
         if (NetMgr.Instance != null) NetMgr.Instance.StopCoroutine(routine);
         routine = null;
     }
+    
     private void ResetAll()
     {
         StopRoutine();
