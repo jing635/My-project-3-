@@ -14,6 +14,13 @@ public class SpawnObject : MonoBehaviour
     [Header("会打到谁")]
     public bool hittable = true;
 
+    [Header("出生位置")]
+    [Tooltip("在施法者脚底的基础上再往上抬多少。只影响画面，不影响命中判定。")]
+    public float spawnYOffset = 1f;
+
+    /// <summary>逻辑高度（地面）。命中判定算高度差用它，不受 spawnYOffset 影响，由 SpawnMgr 填。</summary>
+    [System.NonSerialized] public float logicY;
+
     private RoleObject caster;
     private float speed;
     private float life;
@@ -128,8 +135,8 @@ public class SpawnObject : MonoBehaviour
             // 死了、无敌（替身）都不吃伤害
             if (!target.IsAlive || target.IsInvincible) continue;
 
-            // 高度差太大不算命中
-            if (Mathf.Abs(target.transform.position.y - transform.position.y) > dmg.f_distance) continue;
+            // 高度差太大不算命中（跟逻辑高度比，画面抬高了也不影响）
+            if (Mathf.Abs(target.transform.position.y - logicY) > dmg.f_distance) continue;
 
             if (dmg.f_HitTime != 0f)
             {

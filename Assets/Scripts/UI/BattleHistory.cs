@@ -21,9 +21,6 @@ public class BattleHistory : MonoBehaviour
     public TextMeshProUGUI isWin;
 
 
-    [Header("颜色")]
-    public Color winColor = new Color(1f, 0.83f, 0.25f);
-    public Color loseColor = new Color(0.55f, 0.55f, 0.58f);
 
     /// <summary>用一条战绩初始化这一行</summary>
     public void Init(BattleRecord record)
@@ -41,7 +38,6 @@ public class BattleHistory : MonoBehaviour
         if (isWin != null)
         {
             isWin.text = win ? "胜利" : "失败";
-            isWin.color = win ? winColor : loseColor;
         }
 
         string[] mine = Split(record.myCharacters);

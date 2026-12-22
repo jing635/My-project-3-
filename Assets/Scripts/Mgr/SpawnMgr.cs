@@ -24,6 +24,10 @@ public static class SpawnMgr
         Vector3 pos = caster.transform.position;
         pos.x += caster.Facing * action.f_spawnOffsetX;
         pos.y += action.f_spawnOffsetY;
+
+        // 逻辑高度先记下来：命中判定算高度差用的是它（模板上的 spawnYOffset 只抬画面，不改判定）
+        obj.logicY = pos.y;
+        pos.y += template.spawnYOffset;
         obj.transform.position = pos;
 
         obj.Launch(caster, action.f_spawnSpeed, action.f_spawnLife);

@@ -25,7 +25,12 @@ public class GameRoot : MonoBehaviour
         {
             Debug.Log("设置已保存：" + (res.code == Code.Ok ? "成功" : "失败"));
         });
-        UIManager.Instance.ShowPanel<LoginPanel>();
+        
+        if (!NetMgr.Instance.IsConnected)
+        {
+            NetMgr.Instance.Connect(serverIP, serverPort);
+            UIManager.Instance.ShowPanel<LoginPanel>();
+        }
     }
 
     private void OnKicked(KickNotify msg)
