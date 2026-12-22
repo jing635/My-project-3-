@@ -44,20 +44,15 @@ public class RoleObject : MonoBehaviour
 
     public RoleInputSource inputSource;
 
-    [System.NonSerialized] public BattleUserInfo user;
+    [System.NonSerialized] public int chakraBeans;
 
 /// <summary>每次起手 +1，用来判断"这次施法已经给过豆没有"</summary>
     public int castId { get; private set; }
 
     private int beanGivenCast = -1;      // 哪个 castId 已经发过豆
 
-    public int chakraBeans
-    {
-        get { return user != null ? user.Chakra : 0; }
-        set { if (user != null) user.Chakra = value; }
-    }
+    public bool IsFullChakra { get { return chakraBeans >= BattleInfo.MaxChakra; } }
 
-    public bool IsFullChakra { get { return user != null && user.IsFullChakra; } }
 
     // ---- 对外只读 ----
     public RoleState State { get; private set; } = RoleState.Idle;
@@ -367,8 +362,8 @@ public class RoleObject : MonoBehaviour
     /// <summary>加豆（不超过上限）</summary>
     public void AddChakra(int count = 1)
     {
-        if (user == null || user.IsFullChakra) return;
-        user.AddChakra(count);
+        if (count <= 0 || IsFullChakra) return;
+        chakraBeans = Mathf.Min(BattleInfo.MaxChakra, chakraBeans + count);
     }
 
     /// <summary>

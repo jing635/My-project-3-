@@ -45,8 +45,7 @@ public class PlayerObject : RoleObject
         Info = info;
         playerIndex = index;
         
-        user = BattleInfo.GetUserByIndex(index);
-        isLocal = (user == BattleInfo.MyUser);
+        isLocal = (index == BattleInfo.PlayerIndex);
         if (info != null) roleId = info.CharacterId;
         if (animator != null && controller != null)
             animator.runtimeAnimatorController = controller;
@@ -82,7 +81,7 @@ public class PlayerObject : RoleObject
         float behindX = enemy.transform.position.x - enemy.Facing * substituteDistance;
         transform.position = new Vector3(behindX, groundY, transform.position.z);
         SetFacing(enemy.transform.position.x - behindX);
-        user.SpendChakra(1); 
+        chakraBeans = Mathf.Max(0, chakraBeans - 1); 
         
         ResetToIdle();
         SetInvincible(substituteInvincible);
